@@ -1,4 +1,59 @@
 // SAMPLE COPY — replace with client-approved content before launch.
+export interface Slide {
+  id: string;
+  image: string;
+  alt: string;
+  label: string;
+  heading: string;
+  body: string;
+}
+
+export const slides: Slide[] = [
+  {
+    id: "fabrication-overview",
+    image: "https://shorturl.at/VbEM7",
+    alt: "Interior of an industrial fabrication facility",
+    label: "Fire Doors · Shaft Doors · Scientific Doors · Heavy Duty Racks",
+    heading: "Engineering the Air Around Precision.",
+    body: "BMR EnterPrises designs and builds hermetic doors, modular cleanrooms and pharmaceutical infrastructure trusted across pharma, biotech, healthcare and advanced manufacturing.",
+  },
+  {
+    id: "fire-doors",
+    // SAMPLE IMAGE: replace with client-supplied photo
+    image: "https://shorturl.at/6izq9",
+    alt: "Fire-rated steel door installed in an industrial corridor",
+    label: "Fire Door Systems",
+    heading: "Rated for the Moment That Matters Most.",
+    body: "Fire-rated door assemblies engineered and certified to contain heat, smoke and flame spread — protecting people, assets and structural integrity when seconds count.",
+  },
+  {
+    id: "shaft-doors",
+    // SAMPLE IMAGE: replace with client-supplied photo
+    image: "https://shorturl.at/R1UC6",
+    alt: "Shaft access door installed in a utility corridor",
+    label: "Shaft Door Systems",
+    heading: "Access Points Built to Hold the Line.",
+    body: "Fabricated shaft and riser doors designed for compartmentalization, structural fire ratings and long-term reliability in demanding utility and service environments.",
+  },
+  {
+    id: "scientific-doors",
+    // SAMPLE IMAGE: replace with client-supplied photo
+    image: "https://shorturl.at/jKlwq",
+    alt: "Scientific-grade door installed in a laboratory environment",
+    label: "Scientific Door Systems",
+    heading: "Precision Sealing for Sensitive Environments.",
+    body: "Purpose-built scientific and laboratory doors engineered for contamination control, pressure differentials and the exacting tolerances research environments demand.",
+  },
+  {
+    id: "heavy-duty-racks",
+    // SAMPLE IMAGE: replace with client-supplied photo
+    image: "https://shorturl.at/aD10O",
+    alt: "Heavy duty industrial storage racks in a warehouse facility",
+    label: "Heavy Duty Racking Systems",
+    heading: "Fabricated to Carry the Full Load.",
+    body: "Heavy-gauge storage and pallet racking systems fabricated for high-density warehousing, built to hold rated capacity under continuous industrial use.",
+  },
+];
 
 export interface Testimonial {
   quote: string;
