@@ -22,7 +22,7 @@
         >
           <div class="aspect-[16/9] overflow-hidden">
             <NuxtImg
-              src="https://drive.google.com/file/d/1DpKEL1BmrJhFDuKu-1NRzMOkO_X7Iyut/view?usp=drive_link"
+              src="https://shorturl.at/6nAFf"
               alt="Cleanroom interior representing BMR EnterPrises' vision of controlled environments"
               class="duotone h-full w-full object-cover"
               loading="lazy"
@@ -58,7 +58,7 @@
         >
           <div class="aspect-[16/9] overflow-hidden">
             <NuxtImg
-              src="https://drive.google.com/file/d/1_-wyeGgVH-g9iMNjLwTu0Xbd6E765q6v/view?usp=drive_link"
+              src="https://shorturl.at/keheH"
               alt="Fabrication facility representing BMR EnterPrises' mission of engineering integrity"
               class="duotone h-full w-full object-cover"
               loading="lazy"

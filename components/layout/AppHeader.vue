@@ -19,31 +19,31 @@
         aria-label="Primary"
       >
         <NuxtLink
-          to="/#products"
+          to="/products"
           class="relative pb-1 hover:text-clinical-500 after:absolute after:left-0 after:bottom-0 after:h-0.5 after:w-0 after:bg-clinical-500 after:transition-all after:duration-300 hover:after:w-full"
         >
           Products
         </NuxtLink>
         <NuxtLink
-          to="/#industries"
+          to="/industries"
           class="relative pb-1 hover:text-clinical-500 after:absolute after:left-0 after:bottom-0 after:h-0.5 after:w-0 after:bg-clinical-500 after:transition-all after:duration-300 hover:after:w-full"
         >
           Industries
         </NuxtLink>
         <NuxtLink
-          to="/#process"
+          to="/process"
           class="relative pb-1 hover:text-clinical-500 after:absolute after:left-0 after:bottom-0 after:h-0.5 after:w-0 after:bg-clinical-500 after:transition-all after:duration-300 hover:after:w-full"
         >
           Process
         </NuxtLink>
         <NuxtLink
-          to="/#about"
+          to="/about"
           class="relative pb-1 hover:text-clinical-500 after:absolute after:left-0 after:bottom-0 after:h-0.5 after:w-0 after:bg-clinical-500 after:transition-all after:duration-300 hover:after:w-full"
         >
           About
         </NuxtLink>
         <NuxtLink
-          to="/#contact"
+          to="/contact"
           class="relative pb-1 hover:text-clinical-500 after:absolute after:left-0 after:bottom-0 after:h-0.5 after:w-0 after:bg-clinical-500 after:transition-all after:duration-300 hover:after:w-full"
         >
           Contact
@@ -119,10 +119,13 @@ import { ref, watch, computed, onMounted, onUnmounted } from "vue";
 import MagneticButton from "../ui/MagneticButton.vue";
 import MobileNav from "./MobileNav.vue";
 import Logo from "./Logo.vue";
+import { useRoute } from "vue-router";
 
 const emit = defineEmits(["open-quote", "explore"]);
 const mobileOpen = ref(false);
 const scrollY = ref(0);
+
+const router = useRoute();
 
 const handleScroll = () => {
   scrollY.value = window.scrollY;
@@ -150,5 +153,5 @@ watch(mobileOpen, (isOpen) => {
   app.style.transition = "filter 0.4s ease";
 });
 
-const hasScrolled = computed(() => scrollY.value > 20);
+const hasScrolled = computed(() => router.path !== "/" || scrollY.value > 20);
 </script>

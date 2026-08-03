@@ -1,7 +1,7 @@
 <template>
   <Hero />
   <VisionMission />
-  <ProductGrid />
+  <ProductGrid :limit="4" />
   <Testimonials />
 </template>
 
