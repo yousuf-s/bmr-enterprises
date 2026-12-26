@@ -46,9 +46,6 @@
       </p>
     </section>
   </div>
-  <div v-else class="section-pad text-center">
-    <p class="font-grotesk text-ink/50">Product not found.</p>
-  </div>
 </template>
 
 <script setup lang="ts">
@@ -64,6 +61,10 @@ const { open } = useQuoteModal();
 const product = computed(() =>
   products.find((p) => p.slug === route.params.slug),
 );
+
+if (!product.value) {
+  throw createError({ statusCode: 404, statusMessage: "Product not found" });
+}
 
 useHead(() => ({
   title: product.value

@@ -21,13 +21,11 @@ export default defineNuxtConfig({
             "BMR EnterPrises engineers industrial doors, modular cleanrooms and pharmaceutical infrastructure solutions for pharma, biotech, healthcare, food & beverage, micro-electronics and automotive industries. [SAMPLE COPY]",
         },
         { name: "theme-color", content: "#F6F4EF" },
-        // Open Graph placeholders
         { property: "og:type", content: "website" },
         { property: "og:site_name", content: "BMR EnterPrises" },
         {
           property: "og:title",
-          content:
-            "BMR EnterPrises | Controlled Environments, Engineered Right",
+          content: "BMR EnterPrises | Controlled Environments, Engineered Right",
         },
         {
           property: "og:description",
@@ -58,13 +56,11 @@ export default defineNuxtConfig({
   },
 
   image: {
-    // Domains allowed for the sample remote imagery used in this scaffold.
-    // Replace with the client's real asset domain / CDN in production.
     domains: ["images.unsplash.com"],
     format: ["webp", "avif", "jpeg", "png"],
   },
 
   typescript: {
-    strict: false,
+    strict: true,
   },
 });

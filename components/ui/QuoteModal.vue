@@ -1,99 +1,107 @@
 <template>
   <Teleport to="body">
-    <Transition name="modal-fade">
+    <Transition name="modal">
       <div
         v-if="open"
-        class="fixed inset-0 z-[100] flex items-center justify-center bg-ink/60 p-4 backdrop-blur-sm"
+        class="fixed inset-0 z-[100] flex items-end justify-center bg-ink/60 backdrop-blur-sm sm:items-center sm:p-6"
         role="dialog"
         aria-modal="true"
         aria-labelledby="quote-modal-title"
         @keydown.esc="close"
         @click.self="close"
       >
-        <div
+        <!-- Panel: bottom sheet on phones, centered dialog from `sm` up -->
+          <div
           ref="panelEl"
-          class="relative w-full max-w-lg rounded-2xl bg-sterile-50 p-8 shadow-2xl"
           tabindex="-1"
+          class="modal-panel relative flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-3xl bg-sterile-50 shadow-2xl outline-none sm:max-h-[88dvh] sm:max-w-xl sm:rounded-2xl lg:max-w-2xl"
         >
-          <button
-            class="absolute right-5 top-5 font-grotesk text-sm uppercase tracking-wide text-ink/50 hover:text-clinical-500"
-            aria-label="Close quote form"
-            @click="close"
+          <!-- Header (stays visible while the form scrolls) -->
+          <div
+            class="flex shrink-0 items-start justify-between gap-4 border-b border-ink/5 px-5 pb-4 pt-5 sm:px-8 sm:pb-5 sm:pt-7"
           >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="20"
-              height="20"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              class="lucide lucide-x-icon lucide-x"
+            <div>
+              <p class="micro-label mb-1.5">Request a Quote</p>
+              <h2
+                id="quote-modal-title"
+                class="heading text-xl leading-tight sm:text-2xl"
+              >
+                Let's scope your project
+              </h2>
+            </div>
+            <button
+              type="button"
+              class="-mr-2 -mt-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-ink/50 transition-colors hover:bg-ink/5 hover:text-clinical-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-clinical"
+              aria-label="Close quote form"
+              @click="close"
             >
-              <path d="M18 6 6 18" />
-              <path d="m6 6 12 12" />
-            </svg>
-          </button>
+              <svg
+                viewBox="0 0 24 24"
+                class="h-5 w-5"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                aria-hidden="true"
+              >
+                <path d="M6 6l12 12M18 6L6 18" />
+              </svg>
+            </button>
+          </div>
 
-          <p class="micro-label mb-2">Request a Quote</p>
-          <h2 id="quote-modal-title" class="heading mb-6 text-2xl">
-            Let's scope your project
-          </h2>
-
+          <!-- Form state: scrollable inputs/textarea + sticky error & submit footer -->
           <form
             v-if="!submitted"
-            class="space-y-5"
+            class="flex min-h-0 flex-1 flex-col overflow-hidden"
             @submit.prevent="handleSubmit"
           >
-            <FloatingLabelInput
-              id="name"
-              v-model="form.name"
-              label="Full Name"
-              required
-            />
-            <FloatingLabelInput
-              id="company"
-              v-model="form.company"
-              label="Company"
-              required
-            />
-            <FloatingLabelInput
-              id="email"
-              v-model="form.email"
-              type="email"
-              label="Work Email"
-              required
-            />
-            <FloatingLabelInput
-              id="phone"
-              v-model="form.phone"
-              type="tel"
-              label="Phone"
-            />
-            <FloatingLabelInput
-              id="details"
-              v-model="form.details"
-              as="textarea"
-              label="Project Details"
-            />
-            <MagneticButton class="w-full">
-              <button
-                type="submit"
-                class="btn-primary justify-center"
-                :disabled="submitting"
-              >
-                {{ submitting ? "Sending…" : "Submit request" }}
-              </button>
-            </MagneticButton>
+            <!-- Only inputs and textarea scroll -->
+            <div
+              class="grid min-h-0 flex-1 grid-cols-1 gap-4 overflow-y-auto overscroll-contain px-5 pt-5 pb-4 sm:grid-cols-2 sm:gap-5 sm:px-8 sm:pt-6"
+            >
+              <FloatingLabelInput id="name" v-model="form.name" label="Full Name" required />
+              <FloatingLabelInput id="company" v-model="form.company" label="Company" required />
+              <FloatingLabelInput id="email" v-model="form.email" type="email" label="Work Email" required />
+              <FloatingLabelInput id="phone" v-model="form.phone" type="tel" label="Phone" />
+
+              <div class="sm:col-span-2">
+                <FloatingLabelInput
+                  id="details"
+                  v-model="form.details"
+                  as="textarea"
+                  label="Project Details"
+                />
+              </div>
+            </div>
+
+            <!-- Sticky footer: error message + submit button -->
+            <div
+              class="shrink-0 border-t border-ink/5 bg-sterile-50 px-5 pt-3 sm:px-8 sm:pt-4"
+              :style="{ paddingBottom: 'max(1.25rem, env(safe-area-inset-bottom))' }"
+            >
+              <p v-if="error" class="mb-3 text-sm text-oxide-500" role="alert">
+                {{ error }}
+              </p>
+
+              <MagneticButton class="block w-full">
+                <button type="submit" class="btn-primary w-full" :disabled="submitting">
+                  {{ submitting ? 'Sending…' : 'Submit Request' }}
+                </button>
+              </MagneticButton>
+            </div>
           </form>
 
-          <div v-else class="py-6 text-center">
-            <p class="font-grotesk text-clinical-500">
+          <!-- Submitted state -->
+          <div
+            v-else
+            class="overflow-y-auto overscroll-contain px-5 py-10 text-center sm:px-8 sm:py-14"
+            :style="{ paddingBottom: 'max(2.5rem, env(safe-area-inset-bottom))' }"
+          >
+            <p class="font-grotesk text-lg text-clinical-500">
               Thank you — our team will be in touch shortly.
             </p>
             <p class="mt-1 text-sm text-ink/50">[Sample confirmation copy]</p>
+            <button type="button" class="btn-secondary mt-8" @click="close">Close</button>
           </div>
         </div>
       </div>
@@ -102,62 +110,100 @@
 </template>
 
 <script setup lang="ts">
-import { reactive, ref, watch, nextTick } from "vue";
-import FloatingLabelInput from "./FloatingLabelInput.vue";
-import MagneticButton from "./MagneticButton.vue";
+import { reactive, ref, watch, nextTick, onBeforeUnmount } from 'vue'
+import FloatingLabelInput from './FloatingLabelInput.vue'
+import MagneticButton from './MagneticButton.vue'
 
-const props = defineProps<{ open: boolean }>();
-const emit = defineEmits(["close"]);
+const props = defineProps<{ open: boolean }>()
+const emit = defineEmits(['close'])
 
-const panelEl = ref<HTMLElement | null>(null);
-const submitting = ref(false);
-const submitted = ref(false);
+const panelEl = ref<HTMLElement | null>(null)
+const submitting = ref(false)
+const submitted = ref(false)
+const error = ref('')
 
 const form = reactive({
-  name: "",
-  company: "",
-  email: "",
-  phone: "",
-  details: "",
-});
+  name: '',
+  company: '',
+  email: '',
+  phone: '',
+  details: ''
+})
 
 function close() {
-  emit("close");
+  emit('close')
 }
 
 async function handleSubmit() {
-  submitting.value = true;
+  submitting.value = true
+  error.value = ''
   try {
-    await $fetch("/api/quote", { method: "POST", body: form });
-    submitted.value = true;
+    await $fetch('/api/quote', { method: 'POST', body: form })
+    submitted.value = true
+    Object.assign(form, { name: '', company: '', email: '', phone: '', details: '' })
   } catch (e) {
-    // In production, surface a friendly inline error state here.
-    console.error("Quote submission failed", e);
+    console.error('Quote submission failed', e)
+    error.value = 'Something went wrong. Please try again.'
   } finally {
-    submitting.value = false;
+    submitting.value = false
   }
 }
 
-// Focus the panel when opened; reset state when closed (basic focus management).
+// Lock page scroll behind the modal so only the form scrolls on small screens.
+function lockScroll(lock: boolean) {
+  if (typeof document === 'undefined') return
+  document.body.style.overflow = lock ? 'hidden' : ''
+}
+
 watch(
   () => props.open,
   async (isOpen) => {
+    lockScroll(isOpen)
     if (isOpen) {
-      submitted.value = false;
-      await nextTick();
-      panelEl.value?.focus();
+      submitted.value = false
+      error.value = ''
+      await nextTick()
+      panelEl.value?.focus()
     }
-  },
-);
+  }
+)
+
+onBeforeUnmount(() => lockScroll(false))
 </script>
 
 <style scoped>
-.modal-fade-enter-active,
-.modal-fade-leave-active {
+/* Overlay fades; the panel slides up from the bottom on phones
+   and just fades/scales slightly on larger screens. */
+.modal-enter-active,
+.modal-leave-active {
   transition: opacity 0.25s ease;
 }
-.modal-fade-enter-from,
-.modal-fade-leave-to {
+.modal-enter-active .modal-panel,
+.modal-leave-active .modal-panel {
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.modal-enter-from,
+.modal-leave-to {
   opacity: 0;
+}
+.modal-enter-from .modal-panel,
+.modal-leave-to .modal-panel {
+  transform: translateY(40px);
+}
+
+@media (min-width: 640px) {
+  .modal-enter-from .modal-panel,
+  .modal-leave-to .modal-panel {
+    transform: translateY(12px) scale(0.98);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .modal-enter-active,
+  .modal-leave-active,
+  .modal-enter-active .modal-panel,
+  .modal-leave-active .modal-panel {
+    transition: none;
+  }
 }
 </style>

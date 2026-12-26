@@ -1,7 +1,7 @@
 <template>
   <footer id="contact" class="bg-ink text-sterile-100">
     <div class="mx-auto max-w-7xl px-6 py-20 md:px-12">
-      <div class="grid gap-12 md:grid-cols-4">
+      <div class="grid gap-12 md:grid-cols-3">
         <div>
           <p class="font-grotesk text-lg font-semibold uppercase tracking-widest">
             BMR <span class="text-oxide-300">EnterPrises</span>
@@ -20,18 +20,10 @@
         <div>
           <p class="micro-label mb-4 text-sterile-100/50">Sitemap</p>
           <ul class="space-y-2 font-grotesk text-sm text-sterile-100/80">
-            <li><NuxtLink to="/#products" class="hover:text-oxide-300">Products</NuxtLink></li>
-            <li><NuxtLink to="/#industries" class="hover:text-oxide-300">Industries</NuxtLink></li>
-            <li><NuxtLink to="/#process" class="hover:text-oxide-300">Process</NuxtLink></li>
-            <li><NuxtLink to="/#about" class="hover:text-oxide-300">About Us</NuxtLink></li>
-            <li><NuxtLink to="/#news" class="hover:text-oxide-300">News & Events</NuxtLink></li>
-          </ul>
-        </div>
-
-        <div>
-          <p class="micro-label mb-4 text-sterile-100/50">Certifications</p>
-          <ul class="space-y-2 font-grotesk text-sm text-sterile-100/80">
-            <li v-for="c in certifications" :key="c.name">{{ c.name }}</li>
+            <li><NuxtLink to="/products" class="hover:text-oxide-300">Products</NuxtLink></li>
+            <li><NuxtLink to="/industries" class="hover:text-oxide-300">Industries</NuxtLink></li>
+            <li><NuxtLink to="/about" class="hover:text-oxide-300">About Us</NuxtLink></li>
+            <li><NuxtLink to="/contact" class="hover:text-oxide-300">Contact</NuxtLink></li>
           </ul>
         </div>
 
@@ -41,15 +33,20 @@
             <label for="newsletter-email" class="sr-only">Email address</label>
             <input
               id="newsletter-email"
-              v-model="newsletterEmail"
+              v-model.trim="newsletterEmail"
               type="email"
               required
               placeholder="Work email"
               class="rounded-lg border border-sterile-100/20 bg-transparent px-4 py-3 text-sm text-sterile-50 outline-none placeholder:text-sterile-100/40 focus:border-oxide-300"
             />
-            <button type="submit" class="btn-secondary border-sterile-100/30 text-sterile-50 hover:border-oxide-300 hover:text-oxide-300">
-              {{ subscribed ? 'Subscribed ✓' : 'Subscribe' }}
+            <button
+              type="submit"
+              :disabled="subscribing"
+              class="btn-secondary border-sterile-100/30 text-sterile-50 hover:border-oxide-300 hover:text-oxide-300"
+            >
+              {{ subscribing ? 'Saving…' : subscribed ? 'Subscribed ✓' : 'Subscribe' }}
             </button>
+            <p v-if="subscribeError" class="text-xs text-oxide-300">{{ subscribeError }}</p>
           </form>
 
           <div class="mt-6 flex gap-4">
@@ -72,14 +69,32 @@
 
 <script setup lang="ts">
 import { ref } from 'vue'
-import { certifications } from '~/data/content'
 
 const year = new Date().getFullYear()
 const newsletterEmail = ref('')
+const subscribing = ref(false)
 const subscribed = ref(false)
+const subscribeError = ref('')
 
-function onSubscribe() {
-  // TODO: wire to newsletter provider (Mailchimp, HubSpot, etc.)
-  subscribed.value = true
+async function onSubscribe() {
+  subscribeError.value = ''
+  subscribing.value = true
+  try {
+    await $fetch('/api/quote', {
+      method: 'POST',
+      body: {
+        name: 'Newsletter Subscriber',
+        company: 'Newsletter',
+        email: newsletterEmail.value,
+        details: 'Newsletter subscription request',
+      },
+    })
+    subscribed.value = true
+    newsletterEmail.value = ''
+  } catch {
+    subscribeError.value = 'Unable to subscribe right now. Please try again.'
+  } finally {
+    subscribing.value = false
+  }
 }
 </script>

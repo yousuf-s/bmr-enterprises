@@ -1,32 +1,33 @@
 <template>
   <section
-    class="relative h-[103vh] min-h-[640px] w-full overflow-hidden bg-gray-500 -mt-36"
+    id="hero-section"
+    class="relative -mt-36 h-[103vh] min-h-[640px] w-full overflow-hidden bg-gray-500"
   >
     <HeroDoorReveal>
       <div class="relative h-full w-full overflow-hidden">
-        <!-- SLIDING TRACK -->
+        <!-- SLIDING TRACK: [lastClone, ...slides, firstClone] for seamless bi-directional wrap -->
         <div
           ref="track"
           class="flex h-full"
-          :style="{ width: `${slides.length * 100}%` }"
+          :style="{ width: `${trackSlides.length * 100}%` }"
         >
           <div
-            v-for="slide in slides"
-            :key="slide.id"
+            v-for="(item, trackIndex) in trackSlides"
+            :key="`${item.slide.id}-${item.kind}-${trackIndex}`"
             class="relative h-full"
-            :style="{ width: `${100 / slides.length}%` }"
+            :style="{ width: `${100 / trackSlides.length}%` }"
+            :aria-hidden="item.isClone ? 'true' : undefined"
           >
-            <!-- SAMPLE IMAGE: replace with client-supplied photo -->
             <NuxtImg
-              :src="slide.image"
-              :alt="slide.alt"
+              :src="item.slide.image"
+              :alt="item.isClone ? '' : item.slide.alt"
               class="absolute inset-0 h-full w-full object-cover"
               style="
                 filter: grayscale(0.3) sepia(0.15) hue-rotate(140deg)
                   saturate(1.4) brightness(0.7);
               "
-              :loading="slide.id === slides[0].id ? 'eager' : 'lazy'"
-              :fetchpriority="slide.id === slides[0].id ? 'high' : 'auto'"
+              :loading="item.kind === 'real' && item.realIndex === 0 ? 'eager' : 'lazy'"
+              :fetchpriority="item.kind === 'real' && item.realIndex === 0 ? 'high' : 'auto'"
             />
             <div
               class="absolute inset-0 bg-gradient-to-t from-ink via-ink/40 to-ink/10"
@@ -36,15 +37,16 @@
               class="relative z-10 flex h-full max-w-7xl flex-col justify-end md:mx-auto md:px-10 md:pb-36"
             >
               <p class="micro-label text-clinical-100">
-                {{ slide.label }}
+                {{ item.slide.label }}
               </p>
-              <h1
+              <component
+                :is="item.kind === 'real' && item.realIndex === 0 ? 'h1' : 'h2'"
                 class="mt-4 max-w-3xl font-grotesk text-4xl font-medium leading-[1.05] text-sterile md:text-6xl"
               >
-                {{ slide.heading }}
-              </h1>
+                {{ item.slide.heading }}
+              </component>
               <p class="mt-5 max-w-xl text-lg text-sterile/70">
-                {{ slide.body }}
+                {{ item.slide.body }}
               </p>
 
               <div class="mt-9 flex flex-wrap gap-4">
@@ -110,68 +112,144 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted } from "vue";
-import { slides } from "~/data/content";
-import gsap from "gsap";
+import { ref, computed, onMounted, onUnmounted } from "vue";
+import { slides, type Slide } from "~/data/content";
 import HeroDoorReveal from "~/components/animations/HeroDoorReveal.vue";
 import MagneticButton from "~/components/ui/MagneticButton.vue";
 import { useQuoteModal } from "~/composables/useQuoteModal";
+import { useReducedMotion } from "~/composables/useReducedMotion";
+import { useGsap } from "~/composables/useGsap";
+
+interface TrackSlide {
+  slide: Slide;
+  kind: "clone-prev" | "real" | "clone-next";
+  realIndex: number;
+  isClone: boolean;
+}
 
 const { open: openQuote } = useQuoteModal();
+const { prefersReduced } = useReducedMotion();
 
 function scrollToProducts() {
   document.getElementById("products")?.scrollIntoView({ behavior: "smooth" });
 }
 
-// SLIDE 0 = existing content, kept as the default so it's what shows on load
+const trackSlides = computed<TrackSlide[]>(() => {
+  if (slides.length === 0) return [];
+  if (slides.length === 1) {
+    return [{ slide: slides[0], kind: "real", realIndex: 0, isClone: false }];
+  }
+  return [
+    {
+      slide: slides[slides.length - 1],
+      kind: "clone-prev",
+      realIndex: slides.length - 1,
+      isClone: true,
+    },
+    ...slides.map((slide, realIndex) => ({
+      slide,
+      kind: "real" as const,
+      realIndex,
+      isClone: false,
+    })),
+    {
+      slide: slides[0],
+      kind: "clone-next",
+      realIndex: 0,
+      isClone: true,
+    },
+  ];
+});
 
+const hasClones = computed(() => slides.length > 1);
 const activeIndex = ref(0);
 const track = ref<HTMLElement | null>(null);
 
-const AUTOPLAY_INTERVAL = 5000; // 5 seconds
-const slideWidthPercent = 100 / slides.length;
+const AUTOPLAY_INTERVAL = 5000;
+const slideWidthPercent = computed(() =>
+  trackSlides.value.length > 0 ? 100 / trackSlides.value.length : 100,
+);
 
 let autoplayTimer: ReturnType<typeof setInterval> | null = null;
 let isAnimating = false;
 
-function goToIndexPercent(index: number) {
-  return -index * slideWidthPercent;
+function realToTrackIndex(realIndex: number) {
+  return hasClones.value ? realIndex + 1 : realIndex;
 }
 
-function transitionToSlide(nextIndex: number) {
-  if (isAnimating || nextIndex === activeIndex.value) return;
+function indexToXPercent(trackIndex: number) {
+  return -trackIndex * slideWidthPercent.value;
+}
+
+async function transitionToSlide(
+  nextIndex: number,
+  { wrapDirection }: { wrapDirection?: "forward" | "backward" } = {},
+) {
+  if (isAnimating || !track.value || slides.length === 0) return;
+
+  const normalizedNext =
+    ((nextIndex % slides.length) + slides.length) % slides.length;
+
+  let targetTrackIndex = realToTrackIndex(normalizedNext);
+  let snapTrackIndex: number | null = null;
+
+  if (hasClones.value && wrapDirection === "forward") {
+    targetTrackIndex = slides.length + 1; // clone-next (first slide at end)
+    snapTrackIndex = 1; // real first slide
+  } else if (hasClones.value && wrapDirection === "backward") {
+    targetTrackIndex = 0; // clone-prev (last slide at start)
+    snapTrackIndex = slides.length; // real last slide
+  } else if (normalizedNext === activeIndex.value) {
+    return;
+  }
+
   isAnimating = true;
 
+  if (prefersReduced.value) {
+    track.value.style.transform = `translate3d(${indexToXPercent(realToTrackIndex(normalizedNext))}%, 0, 0)`;
+    activeIndex.value = normalizedNext;
+    isAnimating = false;
+    return;
+  }
+
+  const { gsap } = await useGsap();
   gsap.to(track.value, {
-    xPercent: goToIndexPercent(nextIndex),
-    duration: 2,
+    xPercent: indexToXPercent(targetTrackIndex),
+    duration: 1.4,
     ease: "power2.inOut",
     onComplete: () => {
-      activeIndex.value = nextIndex;
+      if (snapTrackIndex !== null && track.value) {
+        gsap.set(track.value, { xPercent: indexToXPercent(snapTrackIndex) });
+      }
+      activeIndex.value = normalizedNext;
       isAnimating = false;
     },
   });
 }
 
-function goToIndex(index: number) {
-  resetAutoplay();
-  transitionToSlide(index);
-}
-
 function nextSlide() {
-  const next = (activeIndex.value + 1) % slides.length;
-  transitionToSlide(next);
+  const isLast = activeIndex.value === slides.length - 1;
+  void transitionToSlide(isLast ? 0 : activeIndex.value + 1, {
+    wrapDirection: isLast ? "forward" : undefined,
+  });
 }
 
 function nextSlideManual() {
-  goToIndex((activeIndex.value + 1) % slides.length);
+  resetAutoplay();
+  nextSlide();
 }
 
 function prevSlide() {
-  goToIndex((activeIndex.value - 1 + slides.length) % slides.length);
+  resetAutoplay();
+  const isFirst = activeIndex.value === 0;
+  const target = isFirst ? slides.length - 1 : activeIndex.value - 1;
+  void transitionToSlide(target, {
+    wrapDirection: isFirst ? "backward" : undefined,
+  });
 }
 
 function startAutoplay() {
+  if (prefersReduced.value || slides.length <= 1) return;
   autoplayTimer = setInterval(nextSlide, AUTOPLAY_INTERVAL);
 }
 
@@ -180,8 +258,16 @@ function resetAutoplay() {
   startAutoplay();
 }
 
-onMounted(() => {
-  gsap.set(track.value, { xPercent: 0 });
+onMounted(async () => {
+  const initialTrackIndex = realToTrackIndex(0);
+  if (track.value) {
+    if (prefersReduced.value) {
+      track.value.style.transform = `translate3d(${indexToXPercent(initialTrackIndex)}%, 0, 0)`;
+    } else {
+      const { gsap } = await useGsap();
+      gsap.set(track.value, { xPercent: indexToXPercent(initialTrackIndex) });
+    }
+  }
   startAutoplay();
 });
 

@@ -11,7 +11,7 @@ export interface Slide {
 export const slides: Slide[] = [
   {
     id: "fabrication-overview",
-    image: "https://shorturl.at/VbEM7",
+    image: "https://shorturl.at/U8KqY",
     alt: "Interior of an industrial fabrication facility",
     label: "Fire Doors · Shaft Doors · Scientific Doors · Heavy Duty Racks",
     heading: "Engineering the Air Around Precision.",
@@ -131,7 +131,6 @@ export interface Stat {
 export const stats: Stat[] = [
   { value: 20, suffix: "+", label: "Years in Business" },
   { value: 450, suffix: "+", label: "Projects Delivered" },
-  { value: 12, suffix: "", label: "Countries Served" },
   { value: 98, suffix: "%", label: "On-Time Handover Rate" },
 ];
 
@@ -178,17 +177,4 @@ export const differentiators: Differentiator[] = [
       "Project teams and service partners positioned across key manufacturing hubs. [Sample copy]",
     icon: "globe",
   },
-];
-
-export interface Certification {
-  name: string;
-}
-
-export const certifications: Certification[] = [
-  { name: "ISO 9001" },
-  { name: "ISO 14644" },
-  { name: "CE Marked" },
-  { name: "GMP Compliant" },
-  { name: "NSF Listed" },
-  { name: "OHSAS 18001" },
 ];

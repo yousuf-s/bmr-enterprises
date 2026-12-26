@@ -19,7 +19,7 @@
           </NuxtLink>
         </li>
       </ul>
-      <button class="btn-primary mt-10 w-full" @click="$emit('open-quote')">
+      <button type="button" class="btn-primary mt-10 w-full" @click="$emit('open-quote')">
         Get a Quote
       </button>
     </nav>
@@ -33,7 +33,6 @@ defineEmits(["close", "open-quote"]);
 const links = [
   { label: "Products", href: "/products" },
   { label: "Industries", href: "/industries" },
-  { label: "Process", href: "/process" },
   { label: "About", href: "/about" },
   { label: "Contact", href: "/contact" },
 ];

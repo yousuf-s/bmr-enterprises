@@ -20,31 +20,25 @@
       >
         <NuxtLink
           to="/products"
-          class="relative pb-1 hover:text-clinical-500 after:absolute after:left-0 after:bottom-0 after:h-0.5 after:w-0 after:bg-clinical-500 after:transition-all after:duration-300 hover:after:w-full"
+          class="relative pb-1 hover:text-clinical-500 after:absolute after:bottom-0 after:left-0 after:h-0.5 after:w-0 after:bg-clinical-500 after:transition-all after:duration-300 hover:after:w-full"
         >
           Products
         </NuxtLink>
         <NuxtLink
           to="/industries"
-          class="relative pb-1 hover:text-clinical-500 after:absolute after:left-0 after:bottom-0 after:h-0.5 after:w-0 after:bg-clinical-500 after:transition-all after:duration-300 hover:after:w-full"
+          class="relative pb-1 hover:text-clinical-500 after:absolute after:bottom-0 after:left-0 after:h-0.5 after:w-0 after:bg-clinical-500 after:transition-all after:duration-300 hover:after:w-full"
         >
           Industries
         </NuxtLink>
         <NuxtLink
-          to="/process"
-          class="relative pb-1 hover:text-clinical-500 after:absolute after:left-0 after:bottom-0 after:h-0.5 after:w-0 after:bg-clinical-500 after:transition-all after:duration-300 hover:after:w-full"
-        >
-          Process
-        </NuxtLink>
-        <NuxtLink
           to="/about"
-          class="relative pb-1 hover:text-clinical-500 after:absolute after:left-0 after:bottom-0 after:h-0.5 after:w-0 after:bg-clinical-500 after:transition-all after:duration-300 hover:after:w-full"
+          class="relative pb-1 hover:text-clinical-500 after:absolute after:bottom-0 after:left-0 after:h-0.5 after:w-0 after:bg-clinical-500 after:transition-all after:duration-300 hover:after:w-full"
         >
           About
         </NuxtLink>
         <NuxtLink
           to="/contact"
-          class="relative pb-1 hover:text-clinical-500 after:absolute after:left-0 after:bottom-0 after:h-0.5 after:w-0 after:bg-clinical-500 after:transition-all after:duration-300 hover:after:w-full"
+          class="relative pb-1 hover:text-clinical-500 after:absolute after:bottom-0 after:left-0 after:h-0.5 after:w-0 after:bg-clinical-500 after:transition-all after:duration-300 hover:after:w-full"
         >
           Contact
         </NuxtLink>
@@ -85,23 +79,33 @@
       </div>
 
       <button
+        type="button"
         class="flex flex-col gap-1.5 lg:hidden"
-        aria-label="Open menu"
+        :aria-label="mobileOpen ? 'Close menu' : 'Open menu'"
         aria-controls="mobile-nav"
         :aria-expanded="mobileOpen"
         @click="mobileOpen = !mobileOpen"
       >
         <span
-          class="h-[1.5px] w-6 bg-ink transition-transform"
-          :class="mobileOpen && 'translate-y-[6.5px] rotate-45'"
+          class="h-[1.5px] w-6 transition-transform"
+          :class="[
+            hasScrolled ? 'bg-ink' : 'bg-sterile-50',
+            mobileOpen && 'translate-y-[6.5px] rotate-45',
+          ]"
         />
         <span
-          class="h-[1.5px] w-6 bg-ink transition-opacity"
-          :class="mobileOpen && 'opacity-0'"
+          class="h-[1.5px] w-6 transition-opacity"
+          :class="[
+            hasScrolled ? 'bg-ink' : 'bg-sterile-50',
+            mobileOpen && 'opacity-0',
+          ]"
         />
         <span
-          class="h-[1.5px] w-6 bg-ink transition-transform"
-          :class="mobileOpen && '-translate-y-[6.5px] -rotate-45'"
+          class="h-[1.5px] w-6 transition-transform"
+          :class="[
+            hasScrolled ? 'bg-ink' : 'bg-sterile-50',
+            mobileOpen && '-translate-y-[6.5px] -rotate-45',
+          ]"
         />
       </button>
     </div>
@@ -116,16 +120,16 @@
 
 <script setup lang="ts">
 import { ref, watch, computed, onMounted, onUnmounted } from "vue";
+import { useRoute } from "vue-router";
 import MagneticButton from "../ui/MagneticButton.vue";
 import MobileNav from "./MobileNav.vue";
 import Logo from "./Logo.vue";
-import { useRoute } from "vue-router";
 
-const emit = defineEmits(["open-quote", "explore"]);
+const emit = defineEmits<{ (e: "open-quote"): void }>();
 const mobileOpen = ref(false);
 const scrollY = ref(0);
 
-const router = useRoute();
+const route = useRoute();
 
 const handleScroll = () => {
   scrollY.value = window.scrollY;
@@ -145,7 +149,6 @@ function onMobileQuote() {
   emit("open-quote");
 }
 
-// Blur the page content behind the mobile nav while it's open.
 watch(mobileOpen, (isOpen) => {
   const app = document.getElementById("app-main");
   if (!app) return;
@@ -153,5 +156,5 @@ watch(mobileOpen, (isOpen) => {
   app.style.transition = "filter 0.4s ease";
 });
 
-const hasScrolled = computed(() => router.path !== "/" || scrollY.value > 20);
+const hasScrolled = computed(() => route.path !== "/" || scrollY.value > 500);
 </script>

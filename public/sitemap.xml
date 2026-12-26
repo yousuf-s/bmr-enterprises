@@ -1,12 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- SAMPLE sitemap — replace domain and regenerate via @nuxtjs/sitemap or a build script
-     that reads data/products.ts before production launch. -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://www.bmr-enterprises-sample.com/</loc><priority>1.0</priority></url>
+  <url><loc>https://www.bmr-enterprises-sample.com/products</loc></url>
+  <url><loc>https://www.bmr-enterprises-sample.com/industries</loc></url>
+  <url><loc>https://www.bmr-enterprises-sample.com/process</loc></url>
+  <url><loc>https://www.bmr-enterprises-sample.com/about</loc></url>
+  <url><loc>https://www.bmr-enterprises-sample.com/contact</loc></url>
   <url><loc>https://www.bmr-enterprises-sample.com/products/hermetic-sliding-doors</loc></url>
   <url><loc>https://www.bmr-enterprises-sample.com/products/modular-cleanroom-panels</loc></url>
   <url><loc>https://www.bmr-enterprises-sample.com/products/fast-fold-industrial-doors</loc></url>
-  <url><loc>https://www.bmr-enterprises-sample.com/products/pass-boxes-air-showers</loc></url>
+  <url><loc>https://www.bmr-enterprises-sample.com/products/heavy-duty-racks</loc></url>
   <url><loc>https://www.bmr-enterprises-sample.com/products/hvac-air-handling-units</loc></url>
   <url><loc>https://www.bmr-enterprises-sample.com/products/modular-panel-partitions</loc></url>
   <url><loc>https://www.bmr-enterprises-sample.com/products/cold-storage-doors</loc></url>

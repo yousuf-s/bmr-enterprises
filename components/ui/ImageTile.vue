@@ -4,7 +4,6 @@
     class="tile group relative block overflow-hidden rounded-2xl bg-ink/5"
     :style="{ aspectRatio }"
   >
-    <!-- Duotone-washed image; aspect-ratio reserved to avoid layout shift -->
     <NuxtImg
       :src="image"
       :alt="alt"
@@ -13,7 +12,6 @@
       sizes="sm:100vw md:50vw lg:400px"
     />
 
-    <!-- Scanning reticle corners -->
     <svg
       class="reticle"
       viewBox="0 0 100 100"
@@ -30,22 +28,13 @@
       />
     </svg>
 
-    <!-- Masked label reveal -->
-    <div class="absolute inset-x-0 bottom-0 overflow-hidden p-5">
-      <span
-        class="block translate-y-full font-grotesk text-sm uppercase tracking-wide text-sterile-50 transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-y-0"
-      >
-        {{ label }}
-      </span>
-    </div>
-
-    <!-- Base gradient so label is legible even without hover -->
     <div
       class="absolute inset-0 bg-gradient-to-t from-ink/70 via-ink/10 to-transparent"
     />
-    <div class="absolute inset-x-0 bottom-0 p-5">
+
+    <div class="absolute inset-x-0 bottom-0 overflow-hidden p-5">
       <span
-        class="font-grotesk text-sm uppercase tracking-wide text-sterile-50 opacity-100 transition-opacity duration-300 group-hover:opacity-0"
+        class="block font-grotesk text-sm uppercase tracking-wide text-sterile-50 transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-translate-y-0.5"
       >
         {{ label }}
       </span>
@@ -68,7 +57,6 @@ withDefaults(
 
 <style scoped>
 .duotone {
-  /* Unifies disparate stock photography into one brand treatment */
   filter: grayscale(35%) sepia(8%) saturate(120%) hue-rotate(140deg)
     contrast(1.05);
 }

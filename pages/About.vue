@@ -1,5 +1,4 @@
 <template>
-  <div>
     <section class="px-6 pt-32 pb-4 md:px-12" data-zone-bg="#F6F4EF">
       <div class="mx-auto max-w-3xl text-center">
         <p class="micro-label mb-4">About Us</p>
@@ -17,7 +16,6 @@
     <About />
     <WhyUs />
     <TrustBar />
-  </div>
 </template>
 
 <script setup lang="ts">
@@ -31,7 +29,7 @@ useHead({
     {
       name: "description",
       content:
-        "Learn about BMR EnterPrises — company history, differentiators, certifications and track record delivering industrial door and cleanroom projects. [Sample meta description]",
+        "Learn about BMR EnterPrises — company history, differentiators and track record delivering industrial door and cleanroom projects. [Sample meta description]",
     },
   ],
 });

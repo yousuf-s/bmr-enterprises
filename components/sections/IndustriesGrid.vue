@@ -15,7 +15,7 @@
             :image="ind.image"
             :alt="ind.name"
             :label="ind.name"
-            :to="`/#industries-${ind.slug}`"
+            :to="`/products?industry=${ind.slug}`"
             aspect-ratio="1/1"
           />
         </RevealOnScroll>

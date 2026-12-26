@@ -21,20 +21,18 @@
           <h2 class="heading mb-6 text-2xl">Get in Touch</h2>
           <ul class="space-y-4 font-serif text-sm text-ink/70">
             <li>
-              <strong
-                class="font-grotesk text-xs uppercase tracking-widest text-ink"
-                >Phone</strong
-              >
+              <strong class="font-grotesk text-xs uppercase tracking-widest text-ink">
+                Phone
+              </strong>
               <br />
-              <a href="tel:+919010453245" class="hover:text-clinical-500"
-                >+91 90104 53245</a
-              >
+              <a href="tel:+919010453245" class="hover:text-clinical-500">
+                +91 90104 53245
+              </a>
             </li>
             <li>
-              <strong
-                class="font-grotesk text-xs uppercase tracking-widest text-ink"
-                >Email</strong
-              >
+              <strong class="font-grotesk text-xs uppercase tracking-widest text-ink">
+                Email
+              </strong>
               <br />
               <a
                 href="mailto:sales@bmr-enterprises-sample.com"
@@ -44,10 +42,9 @@
               </a>
             </li>
             <li>
-              <strong
-                class="font-grotesk text-xs uppercase tracking-widest text-ink"
-                >Address</strong
-              >
+              <strong class="font-grotesk text-xs uppercase tracking-widest text-ink">
+                Address
+              </strong>
               <br />
               Plot 00, Industrial Estate Road,<br />
               Hyderabad, Telangana, India — 500000
@@ -90,16 +87,18 @@
           />
 
           <MagneticButton>
-            <button type="submit" class="btn-primary w-full">
+            <button type="submit" class="btn-primary w-full" :disabled="submitting">
               {{
                 submitting ? "Sending…" : submitted ? "Sent ✓" : "Send Message"
               }}
             </button>
           </MagneticButton>
 
+          <p v-if="errorMsg" role="alert" class="text-sm text-oxide-700">
+            {{ errorMsg }}
+          </p>
           <p v-if="submitted" class="text-sm text-clinical-500">
-            Thanks — our team will be in touch shortly. [Sample confirmation
-            copy]
+            Thanks — our team will be in touch shortly. [Sample confirmation copy]
           </p>
         </form>
       </div>
@@ -127,14 +126,17 @@ const form = reactive({
 });
 const submitting = ref(false);
 const submitted = ref(false);
+const errorMsg = ref("");
 
 async function handleSubmit() {
   submitting.value = true;
+  errorMsg.value = "";
   try {
     await $fetch("/api/quote", { method: "POST", body: form });
     submitted.value = true;
-  } catch (e) {
-    console.error("Contact form submission failed", e);
+  } catch {
+    errorMsg.value =
+      "We couldn't send your message right now. Please try again.";
   } finally {
     submitting.value = false;
   }
