@@ -14,14 +14,14 @@ editorial interface.
 
 ## 1. Tech stack
 
-| Concern            | Choice                                   |
-|---------------------|-------------------------------------------|
-| Framework           | Nuxt 3 (Vue 3, `<script setup>`)          |
-| Styling             | Tailwind CSS (custom theme tokens)        |
-| Animation           | Native Web APIs (IntersectionObserver, rAF) + `gsap` dependency included for further motion work |
-| Forms / lead capture| Nuxt Server API (`server/api/quote.post.ts`) |
-| Images              | `@nuxt/image`                             |
-| Hosting             | Vercel (zero-config for Nuxt 3)           |
+| Concern              | Choice                                                                                     |
+|----------------------|--------------------------------------------------------------------------------------------|
+| Framework            | Nuxt 3 (Vue 3, `<script setup>`, TypeScript strict mode enabled)                           |
+| Styling              | Tailwind CSS (custom theme tokens)                                                         |
+| Animation            | Native Web APIs (IntersectionObserver, rAF) + dynamically loaded `gsap` (`useGsap.ts`)     |
+| Forms / lead capture | Nuxt Server API (`server/api/quote.post.ts`) with validation and inline error states       |
+| Images               | `@nuxt/image`                                                                              |
+| Hosting              | Vercel (zero-config for Nuxt 3)                                                            |
 
 ## 2. Getting started
 
@@ -33,126 +33,136 @@ npm run generate # static generation, if you prefer SSG on Vercel
 ```
 
 No environment variables are required to run the scaffold. Before production:
-- Wire `server/api/quote.post.ts` to a real CRM/email provider (currently logs the lead server-side).
-- Replace the Unsplash sample-image URLs across `data/*.ts` and section components with licensed,
-  brand-shot photography (see §5).
-- Add `@nuxtjs/sitemap` (or a small build script reading `data/products.ts`) to regenerate
-  `public/sitemap.xml` automatically instead of the static placeholder included here.
+- Place `BMR-logo.png` in `public/images/BMR-logo.png` so the header logo and centered watermark resolve cleanly.
+- Wire `server/api/quote.post.ts` to a real CRM/email provider (currently logs validated leads server-side) and consider adding rate limiting or CAPTCHA.
+- Replace the `shorturl.at` and Unsplash sample-image URLs across `data/*.ts` and section components with permanent CDN/object-storage photography, and add those hostnames to `image.domains` in `nuxt.config.ts`.
+- Add `@nuxtjs/sitemap` (or a small build script reading `data/products.ts`) to regenerate `public/sitemap.xml` automatically instead of the static file included here.
 
 ## 3. Architecture
 
-```
+```text
 bmr-enterprises/
-├── app.vue                      # Root shell: header, <NuxtPage/>, footer, single shared QuoteModal
-├── nuxt.config.ts                # Modules, global <head> (SEO/OG meta), @nuxt/image config
-├── tailwind.config.js             # "Controlled Atmosphere" design tokens (colors, fonts, keyframes)
-├── assets/css/main.css            # Base layer, .btn-*, .heading, .micro-label utilities, reduced-motion rules
+├── app.vue                      # Root shell: header, LogoWatermark, <NuxtPage/>, footer, single shared QuoteModal
+├── nuxt.config.ts               # Modules, global <head> (SEO/OG meta), @nuxt/image config, TS strict mode
+├── tailwind.config.js           # "Controlled Atmosphere" design tokens (colors, fonts, keyframes)
+├── assets/css/main.css          # Base layer, .btn-*, .heading, .micro-label utilities, reduced-motion rules
 │
 ├── composables/
-│   ├── useRevealOnScroll.ts       # IntersectionObserver scroll-reveal (scale 96%→100% + opacity + lift)
-│   ├── useMagneticHover.ts        # Soft magnetic cursor-pull for buttons
-│   └── useQuoteModal.ts           # Shared global state so header / mobile nav / mid-page CTAs
-│                                   # all open the SAME modal instance
+│   ├── useGsap.ts               # Client-only dynamic GSAP + ScrollTrigger loader
+│   ├── useMagneticHover.ts      # Soft magnetic cursor-pull for buttons
+│   ├── useQuoteModal.ts         # Shared global state so header / mobile nav / mid-page CTAs
+│   │                            # all open the SAME modal instance
+│   ├── useReducedMotion.ts      # Reactive prefers-reduced-motion media query flag
+│   └── useRevealOnScroll.ts     # IntersectionObserver scroll-reveal (scale 96%→100% + opacity + lift)
 │
 ├── plugins/
-│   └── zone-shift.client.ts       # Scroll-driven background color interpolation between
-│                                   # sections tagged data-zone-bg="#hex" ("filtered zones" effect)
+│   └── zone-shift.client.ts     # Scroll-driven background color interpolation between
+│                                # sections tagged data-zone-bg="#hex" ("filtered zones" effect)
 │
-├── data/                          # ⟵ SINGLE SOURCE OF TRUTH for all repeatable content
-│   ├── products.ts                # 8 product categories (drives ProductGrid + [slug].vue)
-│   ├── industries.ts              # 8 industries served (drives IndustriesGrid)
-│   ├── process.ts                 # 5-step "how it works" (drives ProcessSteps)
-│   └── content.ts                 # testimonials, news/events, stats, differentiators, certifications
+├── data/                        # ⟵ SINGLE SOURCE OF TRUTH for all repeatable content
+│   ├── products.ts              # 8 product categories (drives ProductGrid + [slug].vue)
+│   ├── industries.ts            # 8 industries served (drives IndustriesGrid)
+│   └── content.ts               # hero slides, testimonials, news/events, stats (3 metrics), differentiators
 │
 ├── components/
-│   ├── ui/                        # Presentational, reusable, content-agnostic
-│   │   ├── RevealOnScroll.vue      # <component :is> wrapper around useRevealOnScroll
-│   │   ├── MagneticButton.vue      # btn-primary / btn-secondary + magnetic hover
-│   │   ├── ImageTile.vue           # Duotone image + scanning-reticle hover + masked label reveal
-│   │   ├── FloatingLabelInput.vue  # Animated floating-label input/textarea
-│   │   ├── QuoteModal.vue          # Accessible modal (role="dialog", focus mgmt, Esc to close)
-│   │   ├── IconBadge.vue           # Inline SVG icons for differentiators
-│   │   └── CountUp.vue             # IntersectionObserver-triggered number count-up
+│   ├── animations/
+│   │   └── HeroDoorReveal.vue   # Mechanical airlock door reveal + laminar mote drift
+│   │
+│   ├── ui/                      # Presentational, reusable, content-agnostic
+│   │   ├── RevealOnScroll.vue   # <component :is> wrapper around useRevealOnScroll
+│   │   ├── MagneticButton.vue   # btn-primary / btn-secondary + magnetic hover
+│   │   ├── ImageTile.vue        # Duotone image + scanning-reticle hover + label reveal
+│   │   ├── FloatingLabelInput.vue # Animated floating-label input/textarea
+│   │   ├── QuoteModal.vue       # Accessible modal (role="dialog", focus trap, scroll lock, Esc, inline errors)
+│   │   ├── IconBadge.vue        # Inline SVG icons for differentiators
+│   │   └── CountUp.vue          # IntersectionObserver-triggered number count-up
 │   │
 │   ├── layout/
-│   │   ├── AppHeader.vue           # Sticky header, desktop nav, mobile hamburger
-│   │   ├── MobileNav.vue           # Full-screen mobile nav, slide+blur transition
-│   │   └── AppFooter.vue           # Address, sitemap links, certifications, newsletter, socials
+│   │   ├── AppHeader.vue        # Sticky header, desktop nav, dynamic logo/hamburger contrast, mobile menu
+│   │   ├── MobileNav.vue        # Full-screen mobile nav, slide+blur transition
+│   │   ├── Logo.vue             # Brand logo loaded from /images/BMR-logo.png with text fallback
+│   │   ├── LogoWatermark.vue    # Fixed centered logo watermark, hidden over #hero-section via IntersectionObserver
+│   │   └── AppFooter.vue        # Address, sitemap links (/products, /industries, /about, /contact), newsletter, socials
 │   │
-│   └── sections/                  # One component per homepage section (see §4)
+│   └── sections/                # Reusable page sections
+│       ├── Hero.vue             # Seamless bi-directional carousel ([lastClone, ...slides, firstClone]), single <h1>
+│       ├── VisionMission.vue    # Two statement panels
+│       ├── About.vue            # Founding-year stat + imagery
+│       ├── ProductGrid.vue      # Asymmetric bento grid (full catalog) or curated grid via :limit
+│       ├── IndustriesGrid.vue   # 8 industry tiles linking to filtered /products views
+│       ├── WhyUs.vue            # 6 differentiators with icon badges
+│       ├── TrustBar.vue         # Count-up stats (Years, Projects, On-Time Handover Rate)
+│       ├── Testimonials.vue     # 3 sample quotes
+│       └── NewsEvents.vue       # 4 sample trade-show cards + mid-page quote CTA
 │
 ├── pages/
-│   ├── index.vue                  # Assembles all homepage sections in spec order
-│   └── products/[slug].vue        # Dynamic product detail page driven by data/products.ts
+│   ├── index.vue                # Homepage: Hero, VisionMission, ProductGrid (:limit="4"), Testimonials
+│   ├── About.vue                # About Us page: About, WhyUs, TrustBar
+│   ├── Industries.vue           # Industries page: IndustriesGrid
+│   ├── Contact.vue              # Contact page: contact details, validated form with error states, NewsEvents
+│   └── products/
+│       ├── index.vue            # Full product catalog (ProductGrid)
+│       └── [slug].vue           # Dynamic product detail page driven by data/products.ts (throws HTTP 404 if missing)
 │
-├── server/api/quote.post.ts       # POST handler for the Request-a-Quote form
-└── public/                        # robots.txt, sitemap.xml placeholders
+├── server/api/quote.post.ts     # POST handler with trimming, length checks, and email validation
+└── public/
+    ├── images/BMR-logo.png      # Public brand logo asset (header & watermark)
+    ├── robots.txt               # Crawler directives
+    └── sitemap.xml              # Updated URL map aligned with routes and data/products.ts
 ```
 
 ### Why this structure?
-- **Data-driven tiles**: `ProductGrid.vue` and `IndustriesGrid.vue` never hardcode a tile — they
-  `v-for` over `data/products.ts` / `data/industries.ts`. Adding a 9th product is a one-object
-  addition to the array; no layout code changes.
-- **One animation utility, reused everywhere**: every scroll reveal in every section uses the same
-  `<RevealOnScroll>` wrapper (backed by `useRevealOnScroll`), so motion stays consistent instead of
-  being re-implemented per section.
-- **One modal, one source of truth**: `useQuoteModal()` is a tiny shared-state composable so the
-  header CTA, the mobile nav CTA, the Hero CTA, and the News & Events CTA all open the exact same
-  `<QuoteModal>` instance mounted once in `app.vue`.
+- **Data-driven tiles**: `ProductGrid.vue` and `IndustriesGrid.vue` never hardcode a tile — they `v-for` over `data/products.ts` / `data/industries.ts`. Adding a 9th product is a one-object addition to the array; no layout code changes.
+- **One animation utility, reused everywhere**: every scroll reveal uses `<RevealOnScroll>` (backed by `useRevealOnScroll`), and GSAP is dynamically loaded on the client via `useGsap.ts`.
+- **One modal, one source of truth**: `useQuoteModal()` is a shared-state composable so the header CTA, mobile nav CTA, Hero CTA, product detail CTA, and News & Events CTA all open the exact same `<QuoteModal>` instance mounted once in `app.vue`.
 
-## 4. Homepage section order (`pages/index.vue`)
+## 4. Page & section layout
 
-1. `Hero.vue` — particle drift + laminar-flow curtain wipe reveal
+### Homepage (`pages/index.vue`)
+1. `Hero.vue` — seamless bi-directional carousel (`[lastClone, ...slides, firstClone]`), mechanical airlock door reveal, particle drift
 2. `VisionMission.vue` — two statement panels
-3. `About.vue` — founding-year stat + imagery
-4. `ProductGrid.vue` — asymmetric bento grid (8 categories)
-5. `IndustriesGrid.vue` — 8 industry tiles
-6. `ProcessSteps.vue` — 5 steps, self-drawing SVG connector line on scroll
-7. `WhyUs.vue` — 6 differentiators with icon badges
-8. `TrustBar.vue` — count-up stats + marquee certification logos
-9. `Testimonials.vue` — 3 sample quotes
-10. `NewsEvents.vue` — 4 sample trade-show cards + mid-page quote CTA
-11. `AppFooter.vue` (mounted globally in `app.vue`, not in the page) — address, certifications,
-    sitemap, newsletter, socials
-12. `QuoteModal.vue` (mounted globally in `app.vue`) — reachable from header, mobile nav, Hero, and
-    News & Events
+3. `ProductGrid.vue` (`:limit="4"`) — curated featured products linking to `/products`
+4. `Testimonials.vue` — 3 sample client quotes
+
+### Dedicated pages
+- `/products` (`pages/products/index.vue`) — full asymmetric bento catalog (`ProductGrid`)
+- `/products/[slug]` (`pages/products/[slug].vue`) — dynamic detail page (returns proper `404` for unknown slugs)
+- `/industries` (`pages/Industries.vue`) — `IndustriesGrid` linking to `/products?industry={slug}`
+- `/about` (`pages/About.vue`) — `About`, `WhyUs`, `TrustBar` (count-up stats)
+- `/contact` (`pages/Contact.vue`) — contact details, inquiry form with inline errors, `NewsEvents`
+
+### Global shell (`app.vue`)
+- `AppHeader.vue` — sticky header with adaptive light/dark contrast over the hero and scrolled views
+- `LogoWatermark.vue` — fixed centered watermark shown on all pages except while `#hero-section` is visible
+- `AppFooter.vue` — address, sitemap links, newsletter subscription wired to `/api/quote` with error handling, socials
+- `QuoteModal.vue` — accessible lead-capture modal
 
 ## 5. Motion patterns used (kept to 3, per the "restrained" brief)
 
-1. **Scroll reveal** — `useRevealOnScroll` (scale 96%→100%, opacity, 24px lift, staggered by
-   ~80–100ms per item via the `:delay` prop). Used on every grid/section.
-2. **Hover reticle + zoom + masked label** — `ImageTile.vue`. Used on every product/industry tile.
-3. **Ambient "airflow" motion** — hero particle drift, laminar curtain wipe on load, self-drawing
-   process line, count-up stats, marquee logos, scroll-driven zone-background interpolation. These
-   all read as one consistent "air moving through the page" idea rather than unrelated effects.
+1. **Scroll reveal** — `useRevealOnScroll` (scale 96%→100%, opacity, 24px lift, staggered via `:delay`). Used across grids and sections.
+2. **Hover reticle + zoom + label lift** — `ImageTile.vue`. Used on every product/industry tile.
+3. **Ambient "airflow" motion** — hero door reveal and particle drift, seamless bi-directional hero slide track, count-up stats, and scroll-driven zone-background interpolation.
 
-Every animated component checks `prefers-reduced-motion` and falls back to a static, fully visible
-state (see `useRevealOnScroll.ts`, `Hero.vue`, `ProcessSteps.vue`, `CountUp.vue`,
-`plugins/zone-shift.client.ts`, and the global rule in `assets/css/main.css`).
+Every animated component checks `prefers-reduced-motion` (via `useReducedMotion.ts` or media queries) and falls back to a static, fully visible state without autoplay or GSAP tweens.
 
-## 6. Accessibility & SEO notes
+## 6. Accessibility, validation & SEO notes
 
-- Landmarks: `<header>`, `<main id="app-main">`, `<footer>`; nav has `aria-label="Primary"` /
-  `"Mobile"`.
-- `QuoteModal.vue` uses `role="dialog"`, `aria-modal`, `aria-labelledby`, closes on `Esc` or
-  backdrop click, and focuses the panel on open.
-- Mobile hamburger button has `aria-controls` / `aria-expanded`.
-- All images pass explicit `alt` text and reserved `aspect-ratio` (no CLS) via `ImageTile.vue` /
-  `NuxtImg`.
-- Heading hierarchy: one `<h1>` (Hero), `<h2>` per major section, `<h3>` for tile/card titles.
-- `nuxt.config.ts` ships placeholder meta title/description and Open Graph tags; update
-  `og:image`, `og:url`, and canonical domain before launch.
+- **Heading hierarchy**: One `<h1>` per page (`Hero.vue` renders `<h1>` on real slide index `0` and `<h2>` on all other slides and clones).
+- **Modal accessibility**: `QuoteModal.vue` uses `role="dialog"`, `aria-modal="true"`, `aria-labelledby`, focus trapping (`Tab`/`Shift+Tab`), body scroll locking, `Esc` / backdrop close, and inline `role="alert"` error messaging.
+- **Cloned slide semantics**: Trailing and leading clones in `Hero.vue` carry `aria-hidden="true"` and empty `alt=""`.
+- **Header & mobile nav**: Explicit `type="button"` on toggles/close buttons, adaptive contrast for hamburger bars over the hero, `aria-controls` / `aria-expanded`.
+- **Form & API hardening**: `server/api/quote.post.ts` trims inputs, enforces field length limits, and validates email format. Both `QuoteModal.vue`, `Contact.vue`, and the footer newsletter show inline feedback on failure.
+- **SEO & routing**: `public/sitemap.xml` matches active routes and `data/products.ts` slugs (including `heavy-duty-racks`), and unknown product slugs throw an HTTP `404` error.
 
 ## 7. Swapping in real content
 
-| What to replace                          | Where |
-|-------------------------------------------|-------|
-| Product categories, names, descriptions   | `data/products.ts` |
-| Industries served                         | `data/industries.ts` |
-| Process step copy                         | `data/process.ts` |
-| Testimonials, stats, differentiators, certifications, news/events | `data/content.ts` |
-| Hero headline/subhead                     | `components/sections/Hero.vue` |
-| Company story / founding year             | `components/sections/About.vue` |
-| Footer address, socials                   | `components/layout/AppFooter.vue` |
-| All Unsplash sample photography           | Swap the `image` URLs for licensed, brand-shot assets; the duotone filter in `ImageTile.vue` / `.duotone` classes will unify whatever you drop in |
-| Lead-capture destination                  | `server/api/quote.post.ts` |
+| What to replace                                        | Where |
+|--------------------------------------------------------|-------|
+| Brand logo image                                       | `public/images/BMR-logo.png` |
+| Product categories, names, descriptions, slugs         | `data/products.ts` |
+| Industries served                                      | `data/industries.ts` |
+| Hero slides, testimonials, stats, differentiators, news/events | `data/content.ts` |
+| Company story / founding year                          | `components/sections/About.vue` |
+| Footer address, socials                                | `components/layout/AppFooter.vue` |
+| All `shorturl.at` / Unsplash sample photography        | Replace with permanent CDN URLs and update `nuxt.config.ts` (`image.domains`) |
+| Lead-capture & newsletter destination                  | `server/api/quote.post.ts` |
