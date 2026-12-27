@@ -56,11 +56,6 @@ withDefaults(
 </script>
 
 <style scoped>
-.duotone {
-  filter: grayscale(35%) sepia(8%) saturate(120%) hue-rotate(140deg)
-    contrast(1.05);
-}
-
 .reticle-path {
   stroke-dasharray: 60;
   stroke-dashoffset: 60;

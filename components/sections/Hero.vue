@@ -1,9 +1,13 @@
 <template>
   <section
     id="hero-section"
-    class="relative -mt-36 h-[103vh] min-h-[640px] w-full overflow-hidden bg-gray-500"
+    class="relative h-[100dvh] min-h-[540px] w-full overflow-hidden bg-gray-500"
+    @mouseenter="pauseAutoplay"
+    @mouseleave="resumeAutoplay"
+    @focusin="pauseAutoplay"
+    @focusout="resumeAutoplay"
   >
-    <HeroDoorReveal>
+    <HeroDoorReveal @revealed="onDoorsRevealed">
       <div class="relative h-full w-full overflow-hidden">
         <!-- SLIDING TRACK: [lastClone, ...slides, firstClone] for seamless bi-directional wrap -->
         <div
@@ -17,6 +21,7 @@
             class="relative h-full"
             :style="{ width: `${100 / trackSlides.length}%` }"
             :aria-hidden="item.isClone ? 'true' : undefined"
+            :inert="item.isClone || undefined"
           >
             <NuxtImg
               :src="item.slide.image"
@@ -34,26 +39,27 @@
             />
 
             <div
-              class="relative z-10 flex h-full max-w-7xl flex-col justify-end md:mx-auto md:px-10 md:pb-36"
+              class="relative z-10 flex h-full max-w-7xl flex-col justify-end px-6 pb-20 pt-[calc(var(--header-h)+1rem)] sm:pb-16 md:mx-auto md:px-20 md:pb-24"
             >
               <p class="micro-label text-clinical-100">
                 {{ item.slide.label }}
               </p>
               <component
                 :is="item.kind === 'real' && item.realIndex === 0 ? 'h1' : 'h2'"
-                class="mt-4 max-w-3xl font-grotesk text-4xl font-medium leading-[1.05] text-sterile md:text-6xl"
+                class="mt-3 max-w-3xl font-grotesk text-3xl font-medium leading-[1.08] text-sterile sm:text-4xl md:mt-4 md:text-5xl lg:text-6xl"
               >
                 {{ item.slide.heading }}
               </component>
-              <p class="mt-5 max-w-xl text-lg text-sterile/70">
+              <p class="mt-3 max-w-xl text-base text-sterile/75 sm:text-lg md:mt-5">
                 {{ item.slide.body }}
               </p>
 
-              <div class="mt-9 flex flex-wrap gap-4">
+              <div class="mt-6 flex flex-wrap gap-3 sm:mt-8 sm:gap-4 md:mt-9">
                 <MagneticButton>
                   <button
                     type="button"
                     class="btn-primary bg-clinical"
+                    :tabindex="item.isClone ? -1 : undefined"
                     @click="openQuote"
                   >
                     Get a Quote
@@ -63,6 +69,7 @@
                   <button
                     type="button"
                     class="btn-secondary border-sterile/30 text-sterile hover:border-clinical-100 hover:text-clinical-100"
+                    :tabindex="item.isClone ? -1 : undefined"
                     @click="scrollToProducts"
                   >
                     Explore Products
@@ -77,7 +84,7 @@
         <button
           type="button"
           aria-label="Previous slide"
-          class="group absolute left-4 top-1/2 z-30 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-sterile/25 bg-ink/30 text-sterile/80 backdrop-blur-sm transition-colors duration-200 hover:border-clinical-100 hover:text-clinical-100 md:left-8"
+          class="group absolute bottom-5 right-16 z-30 flex h-10 w-10 items-center justify-center rounded-full border border-sterile/25 bg-ink/35 text-sterile/85 backdrop-blur-sm transition-colors duration-200 hover:border-clinical-100 hover:text-clinical-100 sm:bottom-auto sm:left-4 sm:right-auto sm:top-1/2 sm:h-11 sm:w-11 sm:-translate-y-1/2 md:left-6"
           @click="prevSlide"
         >
           <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none">
@@ -93,7 +100,7 @@
         <button
           type="button"
           aria-label="Next slide"
-          class="group absolute right-4 top-1/2 z-30 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-sterile/25 bg-ink/30 text-sterile/80 backdrop-blur-sm transition-colors duration-200 hover:border-clinical-100 hover:text-clinical-100 md:right-8"
+          class="group absolute bottom-5 right-5 z-30 flex h-10 w-10 items-center justify-center rounded-full border border-sterile/25 bg-ink/35 text-sterile/85 backdrop-blur-sm transition-colors duration-200 hover:border-clinical-100 hover:text-clinical-100 sm:bottom-auto sm:right-4 sm:top-1/2 sm:h-11 sm:w-11 sm:-translate-y-1/2 md:right-6"
           @click="nextSlideManual"
         >
           <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none">
@@ -172,6 +179,9 @@ const slideWidthPercent = computed(() =>
 
 let autoplayTimer: ReturnType<typeof setInterval> | null = null;
 let isAnimating = false;
+let isPaused = false;
+let doorsRevealed = false;
+let gsapInstance: Awaited<ReturnType<typeof useGsap>>["gsap"] | null = null;
 
 function realToTrackIndex(realIndex: number) {
   return hasClones.value ? realIndex + 1 : realIndex;
@@ -194,11 +204,11 @@ async function transitionToSlide(
   let snapTrackIndex: number | null = null;
 
   if (hasClones.value && wrapDirection === "forward") {
-    targetTrackIndex = slides.length + 1; // clone-next (first slide at end)
-    snapTrackIndex = 1; // real first slide
+    targetTrackIndex = slides.length + 1;
+    snapTrackIndex = 1;
   } else if (hasClones.value && wrapDirection === "backward") {
-    targetTrackIndex = 0; // clone-prev (last slide at start)
-    snapTrackIndex = slides.length; // real last slide
+    targetTrackIndex = 0;
+    snapTrackIndex = slides.length;
   } else if (normalizedNext === activeIndex.value) {
     return;
   }
@@ -213,6 +223,12 @@ async function transitionToSlide(
   }
 
   const { gsap } = await useGsap();
+  gsapInstance = gsap;
+  if (!track.value) {
+    isAnimating = false;
+    return;
+  }
+
   gsap.to(track.value, {
     xPercent: indexToXPercent(targetTrackIndex),
     duration: 1.4,
@@ -248,13 +264,48 @@ function prevSlide() {
   });
 }
 
+function stopAutoplay() {
+  if (autoplayTimer) {
+    clearInterval(autoplayTimer);
+    autoplayTimer = null;
+  }
+}
+
 function startAutoplay() {
-  if (prefersReduced.value || slides.length <= 1) return;
+  stopAutoplay();
+  if (
+    prefersReduced.value ||
+    slides.length <= 1 ||
+    isPaused ||
+    !doorsRevealed ||
+    (typeof document !== "undefined" && document.hidden)
+  ) {
+    return;
+  }
   autoplayTimer = setInterval(nextSlide, AUTOPLAY_INTERVAL);
 }
 
 function resetAutoplay() {
-  if (autoplayTimer) clearInterval(autoplayTimer);
+  startAutoplay();
+}
+
+function pauseAutoplay() {
+  isPaused = true;
+  stopAutoplay();
+}
+
+function resumeAutoplay() {
+  isPaused = false;
+  startAutoplay();
+}
+
+function onVisibilityChange() {
+  if (document.hidden) stopAutoplay();
+  else startAutoplay();
+}
+
+function onDoorsRevealed() {
+  doorsRevealed = true;
   startAutoplay();
 }
 
@@ -265,13 +316,20 @@ onMounted(async () => {
       track.value.style.transform = `translate3d(${indexToXPercent(initialTrackIndex)}%, 0, 0)`;
     } else {
       const { gsap } = await useGsap();
-      gsap.set(track.value, { xPercent: indexToXPercent(initialTrackIndex) });
+      gsapInstance = gsap;
+      if (track.value) {
+        gsap.set(track.value, { xPercent: indexToXPercent(initialTrackIndex) });
+      }
     }
   }
-  startAutoplay();
+  document.addEventListener("visibilitychange", onVisibilityChange);
 });
 
 onUnmounted(() => {
-  if (autoplayTimer) clearInterval(autoplayTimer);
+  stopAutoplay();
+  document.removeEventListener("visibilitychange", onVisibilityChange);
+  if (gsapInstance && track.value) {
+    gsapInstance.killTweensOf(track.value);
+  }
 });
 </script>

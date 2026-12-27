@@ -8,11 +8,17 @@
 import { ref } from 'vue'
 import { useRevealOnScroll } from '~/composables/useRevealOnScroll'
 
-const props = defineProps<{
-  as?: string
-  delay?: number
-}>()
+const props = withDefaults(
+  defineProps<{
+    as?: string
+    delay?: number
+  }>(),
+  {
+    as: 'div',
+    delay: 0,
+  },
+)
 
 const rootEl = ref<HTMLElement | null>(null)
-useRevealOnScroll(rootEl, props.delay ?? 0)
+useRevealOnScroll(rootEl, props.delay)
 </script>

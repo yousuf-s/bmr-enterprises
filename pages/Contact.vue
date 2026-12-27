@@ -1,12 +1,11 @@
 <template>
   <div>
-    <section class="px-6 pt-32 pb-16 md:px-12" data-zone-bg="#F6F4EF">
+    <section class="page-hero" data-zone-bg="#F6F4EF">
       <div class="mx-auto max-w-3xl text-center">
-        <p class="micro-label mb-4">Contact</p>
-        <h1 class="heading text-4xl md:text-5xl">
+        <h1 class="heading text-3xl leading-tight sm:text-4xl md:text-5xl">
           Let's Talk About Your Facility
         </h1>
-        <p class="mt-6 font-serif text-ink/60">
+        <p class="mt-5 font-serif text-base text-ink/60 sm:mt-6 sm:text-lg">
           Reach out for a quote, a technical consultation, or just to ask a
           question — our engineering team typically responds within one business
           day.
@@ -21,16 +20,20 @@
           <h2 class="heading mb-6 text-2xl">Get in Touch</h2>
           <ul class="space-y-4 font-serif text-sm text-ink/70">
             <li>
-              <strong class="font-grotesk text-xs uppercase tracking-widest text-ink">
+              <strong
+                class="font-grotesk text-xs uppercase tracking-widest text-ink"
+              >
                 Phone
               </strong>
               <br />
-              <a href="tel:+919010453245" class="hover:text-clinical-500">
-                +91 90104 53245
+              <a :href="contactPhone.href" class="hover:text-clinical-500">
+                {{ contactPhone.display }}
               </a>
             </li>
             <li>
-              <strong class="font-grotesk text-xs uppercase tracking-widest text-ink">
+              <strong
+                class="font-grotesk text-xs uppercase tracking-widest text-ink"
+              >
                 Email
               </strong>
               <br />
@@ -42,7 +45,9 @@
               </a>
             </li>
             <li>
-              <strong class="font-grotesk text-xs uppercase tracking-widest text-ink">
+              <strong
+                class="font-grotesk text-xs uppercase tracking-widest text-ink"
+              >
                 Address
               </strong>
               <br />
@@ -86,8 +91,12 @@
             label="How can we help?"
           />
 
-          <MagneticButton>
-            <button type="submit" class="btn-primary w-full" :disabled="submitting">
+          <MagneticButton class="block w-full">
+            <button
+              type="submit"
+              class="btn-primary w-full"
+              :disabled="submitting"
+            >
               {{
                 submitting ? "Sending…" : submitted ? "Sent ✓" : "Send Message"
               }}
@@ -98,24 +107,20 @@
             {{ errorMsg }}
           </p>
           <p v-if="submitted" class="text-sm text-clinical-500">
-            Thanks — our team will be in touch shortly. [Sample confirmation copy]
+            Thanks — our team will be in touch shortly. [Sample confirmation
+            copy]
           </p>
         </form>
       </div>
     </section>
-
-    <NewsEvents @open-quote="openQuoteModal" />
   </div>
 </template>
 
 <script setup lang="ts">
 import { reactive, ref } from "vue";
+import { contactPhone } from "~/data/site";
 import FloatingLabelInput from "~/components/ui/FloatingLabelInput.vue";
 import MagneticButton from "~/components/ui/MagneticButton.vue";
-import NewsEvents from "~/components/sections/NewsEvents.vue";
-import { useQuoteModal } from "~/composables/useQuoteModal";
-
-const { open: openQuoteModal } = useQuoteModal();
 
 const form = reactive({
   name: "",
@@ -129,13 +134,28 @@ const submitted = ref(false);
 const errorMsg = ref("");
 
 async function handleSubmit() {
+  if (submitting.value) return;
   submitting.value = true;
+  submitted.value = false;
   errorMsg.value = "";
   try {
     await $fetch("/api/quote", { method: "POST", body: form });
     submitted.value = true;
-  } catch {
+    Object.assign(form, {
+      name: "",
+      company: "",
+      email: "",
+      phone: "",
+      details: "",
+    });
+  } catch (err: unknown) {
+    const fetchError = err as {
+      data?: { statusMessage?: string };
+      statusMessage?: string;
+    };
     errorMsg.value =
+      fetchError?.data?.statusMessage ||
+      fetchError?.statusMessage ||
       "We couldn't send your message right now. Please try again.";
   } finally {
     submitting.value = false;

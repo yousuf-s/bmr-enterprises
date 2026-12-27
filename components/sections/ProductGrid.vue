@@ -10,54 +10,93 @@
       >
         <div>
           <p class="micro-label mb-4">
-            {{ limit ? "Featured Products" : "Product Categories" }}
+            {{
+              activeIndustry
+                ? `Industry · ${activeIndustry.name}`
+                : limit
+                  ? "Featured Products"
+                  : "Product Categories"
+            }}
           </p>
           <h2 class="heading text-3xl md:text-4xl">
             {{
-              limit
-                ? "A few systems we're known for"
-                : "Systems built for controlled environments"
+              activeIndustry
+                ? `Systems for ${activeIndustry.name}`
+                : limit
+                  ? "A few systems we're known for"
+                  : "Systems built for controlled environments"
             }}
           </h2>
         </div>
-        <p class="max-w-sm font-serif text-sm text-ink/60">
-          <template v-if="limit">
-            A snapshot of our core product families — each engineered and
-            validated for cleanroom-grade performance.
-          </template>
-          <template v-else>
-            Eight core product families, each engineered and validated for
-            cleanroom-grade performance.
-          </template>
-          <span class="text-ink/40">[Sample copy]</span>
-        </p>
+
+        <div class="flex flex-col items-start gap-3 md:items-end">
+          <p class="max-w-sm font-serif text-sm text-ink/60 md:text-right">
+            <template v-if="activeIndustry">
+              Showing {{ displayedProducts.length }} product
+              {{ displayedProducts.length === 1 ? "family" : "families" }}
+              specified for {{ activeIndustry.name.toLowerCase() }}.
+            </template>
+            <template v-else-if="limit">
+              A snapshot of our core product families — each engineered and
+              validated for cleanroom-grade performance.
+            </template>
+            <template v-else>
+              {{ products.length }} core product families, each engineered and
+              validated for cleanroom-grade performance.
+            </template>
+            <span class="text-ink/40">[Sample copy]</span>
+          </p>
+
+          <NuxtLink
+            v-if="activeIndustry"
+            to="/products"
+            class="font-grotesk text-xs uppercase tracking-widest text-clinical-500 underline-offset-4 hover:underline"
+          >
+            Clear filter ×
+          </NuxtLink>
+        </div>
       </div>
 
       <!-- Full catalog uses an asymmetric bento layout (wide/tall spans);
-           a curated `limit` collapses to a simple uniform grid. -->
-      <div class="grid grid-cols-2 gap-4 md:grid-cols-4 md:gap-6">
+           a curated `limit` or filtered view collapses to a uniform grid. -->
+      <div
+        v-if="displayedProducts.length > 0"
+        class="grid grid-cols-2 gap-4 md:grid-cols-4 md:gap-6"
+      >
         <RevealOnScroll
           v-for="(p, i) in displayedProducts"
           :key="p.slug"
           as="div"
           :delay="i * 80"
-          :class="limit ? '' : spanClass(p.span)"
+          :class="useUniformGrid ? '' : spanClass(p.span)"
         >
           <ImageTile
             :image="p.image"
             :alt="p.name"
             :label="p.name"
             :to="`/products/${p.slug}`"
-            :aspect-ratio="limit ? '4/5' : tileAspect(p.span)"
+            :aspect-ratio="useUniformGrid ? '4/5' : tileAspect(p.span)"
           />
         </RevealOnScroll>
       </div>
 
+      <div
+        v-else
+        class="rounded-2xl border border-ink/10 bg-sterile-50 p-10 text-center"
+      >
+        <p class="font-serif text-ink/70">
+          No product families matched this industry filter.
+        </p>
+        <NuxtLink to="/products" class="btn-secondary mt-6 inline-flex">
+          View All Products
+        </NuxtLink>
+      </div>
+
       <div v-if="limit" class="mt-14 text-center">
         <MagneticButton>
-          <NuxtLink to="/products" class="btn-secondary"
-            >View All Products</NuxtLink
-          >
+          <NuxtLink to="/products" class="btn-secondary">
+            View All Products
+          </NuxtLink>
         </MagneticButton>
       </div>
     </div>
@@ -67,18 +106,33 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { products } from "~/data/products";
+import { industries } from "~/data/industries";
 import ImageTile from "../ui/ImageTile.vue";
 import RevealOnScroll from "../ui/RevealOnScroll.vue";
 import MagneticButton from "../ui/MagneticButton.vue";
 
-// Pass `:limit="4"` (e.g. on the homepage) to show a curated few with a
-// "View All Products" link through to the full /products catalog page.
-// Omit `limit` (e.g. on the /products page itself) to render the complete,
-// asymmetric bento-style catalog.
-const props = defineProps<{ limit?: number }>();
+const props = defineProps<{
+  limit?: number;
+  industryFilter?: string;
+}>();
 
-const displayedProducts = computed(() =>
-  props.limit ? products.slice(0, props.limit) : products,
+const activeIndustry = computed(() =>
+  props.industryFilter
+    ? industries.find((ind) => ind.slug === props.industryFilter)
+    : undefined,
+);
+
+const displayedProducts = computed(() => {
+  if (props.industryFilter) {
+    return products.filter((p) =>
+      p.industries.includes(props.industryFilter as string),
+    );
+  }
+  return props.limit ? products.slice(0, props.limit) : products;
+});
+
+const useUniformGrid = computed(() =>
+  Boolean(props.limit || props.industryFilter),
 );
 
 function spanClass(span?: string) {

@@ -20,10 +20,11 @@
         <div>
           <p class="micro-label mb-4 text-sterile-100/50">Sitemap</p>
           <ul class="space-y-2 font-grotesk text-sm text-sterile-100/80">
-            <li><NuxtLink to="/products" class="hover:text-oxide-300">Products</NuxtLink></li>
-            <li><NuxtLink to="/industries" class="hover:text-oxide-300">Industries</NuxtLink></li>
-            <li><NuxtLink to="/about" class="hover:text-oxide-300">About Us</NuxtLink></li>
-            <li><NuxtLink to="/contact" class="hover:text-oxide-300">Contact</NuxtLink></li>
+            <li v-for="link in navLinks" :key="link.href">
+              <NuxtLink :to="link.href" class="hover:text-oxide-300">
+                {{ link.label }}
+              </NuxtLink>
+            </li>
           </ul>
         </div>
 
@@ -46,7 +47,9 @@
             >
               {{ subscribing ? 'Saving…' : subscribed ? 'Subscribed ✓' : 'Subscribe' }}
             </button>
-            <p v-if="subscribeError" class="text-xs text-oxide-300">{{ subscribeError }}</p>
+            <p v-if="subscribeError" role="alert" class="text-xs text-oxide-300">
+              {{ subscribeError }}
+            </p>
           </form>
 
           <div class="mt-6 flex gap-4">
@@ -69,6 +72,7 @@
 
 <script setup lang="ts">
 import { ref } from 'vue'
+import { navLinks } from '~/data/site'
 
 const year = new Date().getFullYear()
 const newsletterEmail = ref('')
@@ -77,22 +81,23 @@ const subscribed = ref(false)
 const subscribeError = ref('')
 
 async function onSubscribe() {
+  if (subscribing.value) return
   subscribeError.value = ''
+  subscribed.value = false
   subscribing.value = true
   try {
-    await $fetch('/api/quote', {
+    await $fetch('/api/newsletter', {
       method: 'POST',
-      body: {
-        name: 'Newsletter Subscriber',
-        company: 'Newsletter',
-        email: newsletterEmail.value,
-        details: 'Newsletter subscription request',
-      },
+      body: { email: newsletterEmail.value },
     })
     subscribed.value = true
     newsletterEmail.value = ''
-  } catch {
-    subscribeError.value = 'Unable to subscribe right now. Please try again.'
+  } catch (err: unknown) {
+    const fetchError = err as { data?: { statusMessage?: string }; statusMessage?: string }
+    subscribeError.value =
+      fetchError?.data?.statusMessage ||
+      fetchError?.statusMessage ||
+      'Unable to subscribe right now. Please try again.'
   } finally {
     subscribing.value = false
   }

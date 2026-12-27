@@ -1,20 +1,21 @@
 <template>
-  <div v-if="product" class="pt-24">
-    <section class="relative aspect-[16/7] w-full overflow-hidden bg-ink">
+  <div v-if="product" class="pt-[var(--header-h)]">
+    <section
+      class="relative flex min-h-[calc(100dvh-var(--header-h))] w-full items-center overflow-hidden bg-ink"
+    >
       <NuxtImg
         :src="product.image"
         :alt="product.name"
-        class="duotone h-full w-full object-cover"
+        class="duotone absolute inset-0 h-full w-full object-cover"
         loading="eager"
         sizes="100vw"
       />
-      <div class="absolute inset-0 flex items-center bg-ink/50">
-        <div class="mx-auto w-full max-w-5xl px-6 md:px-12">
-          <p class="micro-label mb-3 text-oxide-300">Product Category</p>
-          <h1 class="heading text-3xl text-sterile-50 md:text-5xl">
-            {{ product.name }}
-          </h1>
-        </div>
+      <div class="absolute inset-0 bg-ink/50" />
+      <div class="relative z-10 mx-auto w-full max-w-5xl px-6 py-12 md:px-12">
+        <p class="micro-label mb-3 text-oxide-300">Product Category</p>
+        <h1 class="heading text-3xl leading-tight text-sterile-50 sm:text-4xl md:text-5xl">
+          {{ product.name }}
+        </h1>
       </div>
     </section>
 
@@ -49,7 +50,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, watch } from "vue";
 import { useRoute } from "vue-router";
 import { products } from "~/data/products";
 import MagneticButton from "~/components/ui/MagneticButton.vue";
@@ -66,6 +67,12 @@ if (!product.value) {
   throw createError({ statusCode: 404, statusMessage: "Product not found" });
 }
 
+watch(product, (current) => {
+  if (!current) {
+    showError({ statusCode: 404, statusMessage: "Product not found" });
+  }
+});
+
 useHead(() => ({
   title: product.value
     ? `${product.value.name} | BMR EnterPrises`
@@ -73,10 +80,3 @@ useHead(() => ({
   meta: [{ name: "description", content: product.value?.description ?? "" }],
 }));
 </script>
-
-<style scoped>
-.duotone {
-  filter: grayscale(35%) sepia(8%) saturate(120%) hue-rotate(140deg)
-    contrast(1.05);
-}
-</style>

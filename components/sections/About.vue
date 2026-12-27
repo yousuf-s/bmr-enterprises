@@ -15,7 +15,7 @@
         </p>
 
         <div class="mt-8 flex items-baseline gap-3">
-          <span class="font-grotesk text-5xl font-semibold text-clinical-500">20+</span>
+          <span class="font-grotesk text-5xl font-semibold text-clinical-500">{{ yearsStat }}</span>
           <span class="font-grotesk text-xs uppercase tracking-widest text-ink/50">Years delivering<br />controlled environments</span>
         </div>
       </RevealOnScroll>
@@ -34,11 +34,8 @@
 </template>
 
 <script setup lang="ts">
+import { stats } from '~/data/content'
 import RevealOnScroll from '../ui/RevealOnScroll.vue'
-</script>
 
-<style scoped>
-.duotone {
-  filter: grayscale(35%) sepia(8%) saturate(120%) hue-rotate(140deg) contrast(1.05);
-}
-</style>
+const yearsStat = stats[0] ? `${stats[0].value}${stats[0].suffix}` : '20+'
+</script>

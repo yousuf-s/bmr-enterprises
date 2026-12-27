@@ -93,10 +93,3 @@
 <script setup lang="ts">
 import RevealOnScroll from "../ui/RevealOnScroll.vue";
 </script>
-
-<style scoped>
-.duotone {
-  filter: grayscale(35%) sepia(8%) saturate(120%) hue-rotate(140deg)
-    contrast(1.05);
-}
-</style>

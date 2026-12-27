@@ -10,15 +10,18 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from "vue";
+import { ref, onBeforeUnmount } from "vue";
 import { useMagneticHover } from "~/composables/useMagneticHover";
 
-const props = defineProps<{
-  variant?: "primary" | "secondary";
-  type?: "button" | "submit";
-}>();
-defineEmits(["click"]);
+const props = withDefaults(defineProps<{ strength?: number }>(), {
+  strength: 10,
+});
 
 const btnEl = ref<HTMLElement | null>(null);
-const { handleMove, handleLeave } = useMagneticHover(btnEl, 10);
+const { handleMove, handleLeave, cleanup } = useMagneticHover(
+  btnEl,
+  props.strength,
+);
+
+onBeforeUnmount(cleanup);
 </script>

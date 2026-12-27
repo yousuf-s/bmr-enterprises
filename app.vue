@@ -22,8 +22,4 @@ import QuoteModal from "~/components/ui/QuoteModal.vue";
 import { useQuoteModal } from "~/composables/useQuoteModal";
 
 const { isOpen, open, close } = useQuoteModal();
-
-useHead({
-  htmlAttrs: { lang: "en" },
-});
 </script>

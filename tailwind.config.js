@@ -6,9 +6,9 @@ export default {
     './pages/**/*.vue',
     './composables/**/*.{js,ts}',
     './app.vue',
+    './error.vue',
     './data/**/*.{js,ts}'
   ],
-  darkMode: 'class',
   theme: {
     extend: {
       colors: {
@@ -51,22 +51,7 @@ export default {
       },
       letterSpacing: {
         widest2: '.28em'
-      },
-      keyframes: {
-        drift: {
-          '0%': { transform: 'translate3d(0,0,0)' },
-          '100%': { transform: 'translate3d(-6%,4%,0)' }
-        },
-        marquee: {
-          '0%': { transform: 'translateX(0)' },
-          '100%': { transform: 'translateX(-50%)' }
-        }
-      },
-      animation: {
-        drift: 'drift 18s ease-in-out infinite alternate',
-        marquee: 'marquee 30s linear infinite'
       }
     }
-  },
-  plugins: [require('@tailwindcss/typography')]
+  }
 }

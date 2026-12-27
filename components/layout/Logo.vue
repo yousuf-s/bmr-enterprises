@@ -2,9 +2,9 @@
   <div :class="props.class">
     <img
       v-if="!failed"
-      src="/assets/images/BMR-logo.png"
+      :src="logoUrl"
       alt="BMR EnterPrises"
-      class="h-24 w-auto"
+      class="h-16 w-auto md:h-20"
       :class="variant === 'light' ? 'brightness-0 invert' : ''"
       @error="failed = true"
     />
@@ -20,6 +20,7 @@
 
 <script setup lang="ts">
 import { ref } from "vue";
+import logoUrl from "~/assets/images/BMR-logo.png";
 
 const props = withDefaults(
   defineProps<{ variant?: "light" | "dark"; class?: string }>(),
@@ -29,7 +30,4 @@ const props = withDefaults(
 );
 
 const failed = ref(false);
-// Bound dynamically (rather than a static `src="..."`) so Vue's SFC compiler
-// does not attempt to resolve this root-relative public asset path as a
-// build-time module import.
 </script>

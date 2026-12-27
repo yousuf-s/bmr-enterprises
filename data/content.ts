@@ -93,35 +93,6 @@ export const testimonials: Testimonial[] = [
   },
 ];
 
-export interface NewsEvent {
-  date: string;
-  title: string;
-  location: string;
-}
-
-export const newsEvents: NewsEvent[] = [
-  {
-    date: "14–16 Sep 2026",
-    title: "CPhI Worldwide [Sample Event]",
-    location: "Barcelona, Spain [Placeholder]",
-  },
-  {
-    date: "03–05 Nov 2026",
-    title: "Pharma Expo India [Sample Event]",
-    location: "Hyderabad, India [Placeholder]",
-  },
-  {
-    date: "19–21 Jan 2027",
-    title: "CleanroomTech Summit [Sample Event]",
-    location: "Singapore [Placeholder]",
-  },
-  {
-    date: "08–10 Mar 2027",
-    title: "Food Processing Expo [Sample Event]",
-    location: "Mumbai, India [Placeholder]",
-  },
-];
-
 export interface Stat {
   value: number;
   suffix: string;
