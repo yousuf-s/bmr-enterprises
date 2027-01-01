@@ -30,21 +30,21 @@
         </div>
 
         <div class="flex flex-col items-start gap-3 md:items-end">
-          <p class="max-w-sm font-serif text-sm text-ink/60 md:text-right">
+          <p class="max-w-sm font-serif text-sm text-ink/65 md:text-right">
             <template v-if="activeIndustry">
               Showing {{ displayedProducts.length }} product
               {{ displayedProducts.length === 1 ? "family" : "families" }}
               specified for {{ activeIndustry.name.toLowerCase() }}.
             </template>
             <template v-else-if="limit">
-              A snapshot of our core product families — each engineered and
-              validated for cleanroom-grade performance.
+              A curated snapshot of our industrial doors, modular cleanroom
+              panels, and storage systems engineered for critical environments.
             </template>
             <template v-else>
-              {{ products.length }} core product families, each engineered and
-              validated for cleanroom-grade performance.
+              {{ products.length }} core product families engineered for
+              contamination control, industrial durability, and compliance
+              readiness.
             </template>
-            <span class="text-ink/40">[Sample copy]</span>
           </p>
 
           <NuxtLink

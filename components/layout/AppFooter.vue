@@ -7,13 +7,12 @@
             BMR <span class="text-oxide-300">EnterPrises</span>
           </p>
           <p class="mt-4 max-w-xs text-sm text-sterile-100/60">
-            Industrial doors, modular cleanroom & pharmaceutical infrastructure solutions.
-            [Sample copy]
+            End-to-end industrial door, modular cleanroom, and pharmaceutical
+            infrastructure solutions based in Hyderabad, India.
           </p>
           <address class="mt-6 text-sm not-italic text-sterile-100/60">
             Plot 00, Industrial Estate Road,<br />
-            Hyderabad, Telangana, India — 500000<br />
-            [Placeholder address]
+            Hyderabad, Telangana, India — 500000
           </address>
         </div>
 
@@ -60,7 +59,7 @@
       </div>
 
       <div class="mt-16 flex flex-col items-center justify-between gap-4 border-t border-sterile-100/10 pt-8 text-xs text-sterile-100/40 md:flex-row">
-        <p>© {{ year }} BMR EnterPrises. All rights reserved. [Sample footer copy]</p>
+        <p>© {{ year }} BMR EnterPrises. All rights reserved.</p>
         <div class="flex gap-6">
           <a href="#" class="hover:text-oxide-300">Privacy Policy</a>
           <a href="#" class="hover:text-oxide-300">Terms of Service</a>

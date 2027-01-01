@@ -3,12 +3,12 @@
     <section class="page-hero" data-zone-bg="#F6F4EF">
       <div class="mx-auto max-w-3xl text-center">
         <h1 class="heading text-3xl leading-tight sm:text-4xl md:text-5xl">
-          Two Decades of Controlled Environments
+          Built for Controlled Environments
         </h1>
         <p class="mt-5 font-serif text-base text-ink/60 sm:mt-6 sm:text-lg">
-          A closer look at who we are, why our clients trust us with critical
-          infrastructure, and the track record behind that trust.
-          <span class="block text-sm text-ink/40">[Sample intro copy]</span>
+          A Hyderabad-based infrastructure partner delivering precision
+          industrial doors, modular cleanrooms, and pharmaceutical systems
+          tailored for demanding controlled environments.
         </p>
       </div>
     </section>
@@ -30,7 +30,7 @@ useHead({
     {
       name: "description",
       content:
-        "Learn about BMR EnterPrises — company history, differentiators and track record delivering industrial door and cleanroom projects. [Sample meta description]",
+        "Learn about BMR EnterPrises — a Hyderabad-based solutions partner delivering industrial doors, modular cleanrooms, and pharmaceutical infrastructure across critical industries.",
     },
   ],
 });

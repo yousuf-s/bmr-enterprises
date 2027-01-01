@@ -18,11 +18,11 @@ useHead({
     {
       name: "description",
       content:
-        "BMR EnterPrises engineers hermetic industrial doors, modular cleanrooms and pharmaceutical infrastructure for pharma, biotech, healthcare, food & beverage, micro-electronics and automotive. [Sample meta description]",
+        "BMR EnterPrises delivers industrial doors, modular cleanrooms, and pharmaceutical infrastructure from Hyderabad, India for pharmaceuticals, biotechnology, healthcare, food & beverage, micro-electronics, and automotive.",
     },
     {
       property: "og:title",
-      content: "BMR EnterPrises | Controlled Environments, Engineered Right",
+      content: "BMR EnterPrises | Industrial Doors & Modular Cleanroom Solutions",
     },
   ],
 });

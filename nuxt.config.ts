@@ -18,7 +18,7 @@ export default defineNuxtConfig({
         {
           name: "description",
           content:
-            "BMR EnterPrises engineers industrial doors, modular cleanrooms and pharmaceutical infrastructure solutions for pharma, biotech, healthcare, food & beverage, micro-electronics and automotive industries. [SAMPLE COPY]",
+            "BMR EnterPrises delivers industrial doors, modular cleanrooms, and pharmaceutical infrastructure solutions in Hyderabad, India for pharmaceuticals, biotechnology, healthcare, food & beverage, micro-electronics, and automotive industries.",
         },
         { name: "theme-color", content: "#F6F4EF" },
         { property: "og:type", content: "website" },
@@ -30,7 +30,7 @@ export default defineNuxtConfig({
         {
           property: "og:description",
           content:
-            "Industrial doors, modular cleanroom & pharmaceutical infrastructure solutions. [SAMPLE OG COPY]",
+            "Precision-engineered industrial doors, modular cleanroom systems, and turnkey pharmaceutical infrastructure for critical controlled environments.",
         },
         { property: "og:image", content: "/images/og-cover.jpg" },
         {

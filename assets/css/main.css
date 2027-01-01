@@ -58,11 +58,6 @@ body {
     inset: 0;
     pointer-events: none;
   }
-
-  .duotone {
-    filter: grayscale(35%) sepia(8%) saturate(120%) hue-rotate(140deg)
-      contrast(1.05);
-  }
 }
 
 /* ---------- Reduced motion fallback ---------- */

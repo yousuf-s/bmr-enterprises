@@ -6,10 +6,9 @@
           Sectors We Engineer For
         </h1>
         <p class="mt-5 font-serif text-base text-ink/60 sm:mt-6 sm:text-lg">
-          From pharmaceutical manufacturing to micro-electronics fabrication,
-          our door and cleanroom systems are specified into some of the most
-          demanding controlled environments in the world.
-          <span class="block text-sm text-ink/40">[Sample intro copy]</span>
+          From pharmaceutical and biotechnology plants to healthcare, food &amp;
+          beverage, micro-electronics, and automotive facilities, our doors and
+          modular cleanroom systems are built for strict operational demands.
         </p>
       </div>
     </section>
@@ -27,7 +26,7 @@ useHead({
     {
       name: "description",
       content:
-        "Pharmaceuticals, biotechnology, healthcare, food & beverage, micro-electronics and automotive industries served by BMR EnterPrises. [Sample meta description]",
+        "Industrial door, modular cleanroom, and infrastructure solutions engineered by BMR EnterPrises for pharmaceuticals, biotechnology, healthcare, food & beverage, micro-electronics, and automotive sectors.",
     },
   ],
 });

@@ -125,9 +125,11 @@
             }"
           >
             <p class="font-grotesk text-lg text-clinical-500">
-              Thank you — our team will be in touch shortly.
+              Thank you — our engineering team will be in touch shortly.
             </p>
-            <p class="mt-1 text-sm text-ink/50">[Sample confirmation copy]</p>
+            <p class="mt-1 text-sm text-ink/50">
+              We typically respond to project inquiries within one business day.
+            </p>
             <button type="button" class="btn-secondary mt-8" @click="close">
               Close
             </button>

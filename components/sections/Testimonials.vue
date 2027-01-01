@@ -5,9 +5,9 @@
     data-zone-bg="#ECE8DE"
   >
     <div class="mx-auto max-w-6xl">
-      <p class="micro-label mb-4">Our Clients</p>
+      <p class="micro-label mb-4">Built for Your Team</p>
       <h2 class="heading mb-14 text-3xl md:text-4xl">
-        Trusted by teams who can't afford downtime
+        Focused on teams who can't afford downtime
       </h2>
 
       <div class="grid gap-6 md:grid-cols-3">
@@ -19,7 +19,7 @@
           class="rounded-2xl border border-ink/10 bg-sterile-50 p-8"
         >
           <blockquote class="font-serif text-ink/80">
-            "{{ t.quote }}"
+            {{ t.quote }}
           </blockquote>
           <figcaption class="mt-6 flex items-center gap-4">
             <span
@@ -28,7 +28,7 @@
               <NuxtImg
                 :src="t.image"
                 :alt="`${t.name}, ${t.role} at ${t.company}`"
-                class="duotone h-full w-full object-cover"
+                class="h-full w-full object-cover"
                 loading="lazy"
                 width="48"
                 height="48"

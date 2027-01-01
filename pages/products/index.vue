@@ -6,11 +6,9 @@
           Engineered Systems for Controlled Environments
         </h1>
         <p class="mt-5 font-serif text-base text-ink/60 sm:mt-6 sm:text-lg">
-          Browse our full range of industrial doors, modular cleanroom and
-          pharmaceutical infrastructure product families. Every category links
-          through to a detail page with specifications, materials and compliance
-          notes.
-          <span class="block text-sm text-ink/40">[Sample intro copy]</span>
+          Explore our complete range of industrial doors, modular cleanroom
+          panels, HVAC air handling units, storage racks, and turnkey
+          pharmaceutical infrastructure solutions.
         </p>
       </div>
     </section>
@@ -37,7 +35,7 @@ useHead({
     {
       name: "description",
       content:
-        "Full catalog of industrial doors, modular cleanroom and pharmaceutical infrastructure products from BMR EnterPrises. [Sample meta description]",
+        "Full catalog of industrial doors, modular cleanroom panels, insulated partitions, heavy duty racks, HVAC systems, and turnkey pharmaceutical infrastructure from BMR EnterPrises.",
     },
   ],
 });

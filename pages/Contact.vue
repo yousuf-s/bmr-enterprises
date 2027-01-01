@@ -6,10 +6,9 @@
           Let's Talk About Your Facility
         </h1>
         <p class="mt-5 font-serif text-base text-ink/60 sm:mt-6 sm:text-lg">
-          Reach out for a quote, a technical consultation, or just to ask a
-          question — our engineering team typically responds within one business
-          day.
-          <span class="block text-sm text-ink/40">[Sample intro copy]</span>
+          Reach out for product specifications, custom project quotes, or
+          turnkey cleanroom consultations — our team in Hyderabad typically
+          responds within one business day.
         </p>
       </div>
     </section>
@@ -55,7 +54,10 @@
               Hyderabad, Telangana, India — 500000
             </li>
           </ul>
-          <p class="mt-6 text-xs text-ink/40">[Placeholder contact details]</p>
+          <p class="mt-6 text-xs text-ink/50">
+            Serving pharmaceuticals, biotechnology, healthcare, food &amp;
+            beverage, micro-electronics, and automotive projects.
+          </p>
         </div>
 
         <form class="space-y-5" @submit.prevent="handleSubmit">
@@ -107,8 +109,8 @@
             {{ errorMsg }}
           </p>
           <p v-if="submitted" class="text-sm text-clinical-500">
-            Thanks — our team will be in touch shortly. [Sample confirmation
-            copy]
+            Thank you — our engineering team has received your inquiry and will
+            respond within one business day.
           </p>
         </form>
       </div>
@@ -168,7 +170,7 @@ useHead({
     {
       name: "description",
       content:
-        "Contact BMR EnterPrises for a quote or technical consultation on industrial doors, cleanrooms and pharmaceutical infrastructure. [Sample meta description]",
+        "Contact BMR EnterPrises for quotes, technical specifications, and project consultations on industrial doors, modular cleanrooms, and pharmaceutical infrastructure.",
     },
   ],
 });

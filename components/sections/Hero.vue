@@ -2,10 +2,6 @@
   <section
     id="hero-section"
     class="relative h-[100dvh] min-h-[540px] w-full overflow-hidden bg-gray-500"
-    @mouseenter="pauseAutoplay"
-    @mouseleave="resumeAutoplay"
-    @focusin="pauseAutoplay"
-    @focusout="resumeAutoplay"
   >
     <HeroDoorReveal @revealed="onDoorsRevealed">
       <div class="relative h-full w-full overflow-hidden">
@@ -27,10 +23,6 @@
               :src="item.slide.image"
               :alt="item.isClone ? '' : item.slide.alt"
               class="absolute inset-0 h-full w-full object-cover"
-              style="
-                filter: grayscale(0.3) sepia(0.15) hue-rotate(140deg)
-                  saturate(1.4) brightness(0.7);
-              "
               :loading="item.kind === 'real' && item.realIndex === 0 ? 'eager' : 'lazy'"
               :fetchpriority="item.kind === 'real' && item.realIndex === 0 ? 'high' : 'auto'"
             />
@@ -179,7 +171,6 @@ const slideWidthPercent = computed(() =>
 
 let autoplayTimer: ReturnType<typeof setInterval> | null = null;
 let isAnimating = false;
-let isPaused = false;
 let doorsRevealed = false;
 let gsapInstance: Awaited<ReturnType<typeof useGsap>>["gsap"] | null = null;
 
@@ -273,13 +264,7 @@ function stopAutoplay() {
 
 function startAutoplay() {
   stopAutoplay();
-  if (
-    prefersReduced.value ||
-    slides.length <= 1 ||
-    isPaused ||
-    !doorsRevealed ||
-    (typeof document !== "undefined" && document.hidden)
-  ) {
+  if (prefersReduced.value || slides.length <= 1 || !doorsRevealed) {
     return;
   }
   autoplayTimer = setInterval(nextSlide, AUTOPLAY_INTERVAL);
@@ -287,21 +272,6 @@ function startAutoplay() {
 
 function resetAutoplay() {
   startAutoplay();
-}
-
-function pauseAutoplay() {
-  isPaused = true;
-  stopAutoplay();
-}
-
-function resumeAutoplay() {
-  isPaused = false;
-  startAutoplay();
-}
-
-function onVisibilityChange() {
-  if (document.hidden) stopAutoplay();
-  else startAutoplay();
 }
 
 function onDoorsRevealed() {
@@ -322,12 +292,10 @@ onMounted(async () => {
       }
     }
   }
-  document.addEventListener("visibilitychange", onVisibilityChange);
 });
 
 onUnmounted(() => {
   stopAutoplay();
-  document.removeEventListener("visibilitychange", onVisibilityChange);
   if (gsapInstance && track.value) {
     gsapInstance.killTweensOf(track.value);
   }

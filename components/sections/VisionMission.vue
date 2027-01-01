@@ -22,9 +22,9 @@
         >
           <div class="aspect-[16/9] overflow-hidden">
             <NuxtImg
-              src="https://shorturl.at/6nAFf"
+              src="/images/sections/vision.webp"
               alt="Cleanroom interior representing BMR EnterPrises' vision of controlled environments"
-              class="duotone h-full w-full object-cover"
+              class="h-full w-full object-cover"
               loading="lazy"
               width="1000"
               height="562"
@@ -38,15 +38,12 @@
             <h3 class="heading mt-4 text-2xl">
               A world of contained, controlled environments.
             </h3>
-            <p class="mt-4 font-serif text-ink/70">
-              We imagine every pharmaceutical, biotech and
-              precision-manufacturing facility running on infrastructure that
-              disappears into the background — airtight doors that never fail a
-              seal check, cleanroom envelopes that hold classification for
-              decades, and systems engineered so quietly reliable that our
-              clients stop thinking about them altogether. That reliability is
-              the whole point.
-              <span class="block text-sm text-ink/40">[Sample copy]</span>
+            <p class="mt-4 font-serif text-ink/75">
+              To be the trusted infrastructure partner for controlled
+              environments across pharmaceuticals, biotechnology, healthcare,
+              food &amp; beverage, micro-electronics, and automotive — delivering
+              airtight doors and modular cleanroom envelopes engineered so
+              reliably that critical operations run without interruption.
             </p>
           </div>
         </RevealOnScroll>
@@ -58,9 +55,9 @@
         >
           <div class="aspect-[16/9] overflow-hidden">
             <NuxtImg
-              src="https://shorturl.at/keheH"
-              alt="Fabrication facility representing BMR EnterPrises' mission of engineering integrity"
-              class="duotone h-full w-full object-cover"
+              src="/images/sections/mission.webp"
+              alt="Engineers inspecting cleanroom door frame alignment representing BMR EnterPrises' mission of engineering integrity"
+              class="h-full w-full object-cover"
               loading="lazy"
               width="1000"
               height="562"
@@ -74,14 +71,12 @@
             <h3 class="heading mt-4 text-2xl">
               Engineering integrity, delivered on time.
             </h3>
-            <p class="mt-4 font-serif text-ink/70">
-              To design, fabricate and install industrial door and cleanroom
-              systems that meet the strictest compliance standards — GMP, ISO
-              14644 and beyond — without ever trading away delivery speed. Every
-              project is backed by in-house engineering, documented quality
-              checks, and a single point of accountability from first drawing to
-              commissioning sign-off.
-              <span class="block text-sm text-ink/40">[Sample copy]</span>
+            <p class="mt-4 font-serif text-ink/75">
+              To deliver industrial doors, modular cleanroom panels, and
+              pharmaceutical infrastructure aligned with GMP and ISO 14644
+              requirements — backed by technical coordination, documented
+              quality checks, and single-point accountability from drawing board
+              to handover.
             </p>
           </div>
         </RevealOnScroll>
